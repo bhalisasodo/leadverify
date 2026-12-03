@@ -96,6 +96,8 @@ test('Workflow: Submit application generates valid reference and hashed token', 
 
   const finalRecord = await applicationService.getByToken(result.statusToken);
   assert.equal(finalRecord?.applicant.status, 'withdrawn');
+  assert.equal(finalRecord?.history[0].fromStatus, 'under_review');
+  assert.equal(finalRecord?.history[0].toStatus, 'withdrawn');
   assert.ok(finalRecord?.applicant.withdrawnAt);
   assert.ok(finalRecord?.applicant.deletedAt); // Scheduled deletion marker
 });

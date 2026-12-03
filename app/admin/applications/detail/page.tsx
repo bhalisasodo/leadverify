@@ -2,8 +2,7 @@
 
 import { useState, useEffect, useCallback, Suspense } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import { clientDemoDb } from '@/lib/services/clientDemo';
+import { useRouter, useSearchParams } from 'next/navigation';
 import type { FullApplicationRecord, ApplicationStatus, VerificationType, VerificationStatus } from '@/lib/types/talent';
 
 const VERIFICATION_TYPES: VerificationType[] = [
@@ -16,11 +15,14 @@ const VERIFICATION_TYPES: VerificationType[] = [
 ];
 
 function ApplicationDetailContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
-  const id = searchParams.get('id') || '00000000-0000-0000-0000-000000000001';
+  const id = searchParams.get('id') || '';
 
   const [record, setRecord] = useState<FullApplicationRecord | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [openingDocId, setOpeningDocId] = useState<string | null>(null);
 
   // Status Change State
   const [selectedStatus, setSelectedStatus] = useState<ApplicationStatus>('under_review');
@@ -34,21 +36,43 @@ function ApplicationDetailContent() {
   const [verNotes, setVerNotes] = useState('');
   const [savingVerification, setSavingVerification] = useState(false);
 
-  const fetchRecord = useCallback(() => {
-    setLoading(true);
-    const app = clientDemoDb.getApplicationById(id);
-    if (app) {
-      setRecord(app);
-      setSelectedStatus(app.applicant.status);
+  const fetchRecord = useCallback(async () => {
+    if (!id) {
+      setLoading(false);
+      return;
     }
-    setLoading(false);
-  }, [id]);
+
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/admin/applications/${encodeURIComponent(id)}`);
+      if (res.status === 401) {
+        router.replace('/admin/login');
+        return;
+      }
+      if (res.status === 404) {
+        setRecord(null);
+        setLoading(false);
+        return;
+      }
+      const data = await res.json();
+      if (!res.ok || !data.application) {
+        throw new Error(data.error || 'Failed to load application');
+      }
+      setRecord(data.application);
+      setSelectedStatus(data.application.applicant.status);
+    } catch (err: any) {
+      setError(err?.message || 'Error loading application');
+    } finally {
+      setLoading(false);
+    }
+  }, [id, router]);
 
   useEffect(() => {
     fetchRecord();
   }, [fetchRecord]);
 
-  const handleStatusUpdate = (e: React.FormEvent) => {
+  const handleStatusUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!statusNote.trim()) {
       alert('A note is required for all status transitions to maintain audit trail.');
@@ -56,15 +80,30 @@ function ApplicationDetailContent() {
     }
 
     setUpdatingStatus(true);
-    const ok = clientDemoDb.updateStatus(id, selectedStatus, statusNote);
-    if (ok) {
+    try {
+      const res = await fetch(`/api/admin/applications/${encodeURIComponent(id)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update_status',
+          status: selectedStatus,
+          note: statusNote.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to update status');
+      }
       setStatusNote('');
-      fetchRecord();
+      await fetchRecord();
+    } catch (err: any) {
+      alert(err?.message || 'Failed to update status');
+    } finally {
+      setUpdatingStatus(false);
     }
-    setUpdatingStatus(false);
   };
 
-  const handleRecordVerification = (e: React.FormEvent) => {
+  const handleRecordVerification = async (e: React.FormEvent) => {
     e.preventDefault();
     if (verStatus === 'verified' && !verEvidence.trim()) {
       alert('Verification Principle: Self-reported data is never verified without an evidence reference.');
@@ -72,17 +111,65 @@ function ApplicationDetailContent() {
     }
 
     setSavingVerification(true);
-    const ok = clientDemoDb.recordVerification(id, verType, verStatus, verEvidence, verNotes);
-    if (ok) {
+    try {
+      const res = await fetch(`/api/admin/applications/${encodeURIComponent(id)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'record_verification',
+          type: verType,
+          status: verStatus,
+          evidenceReference: verEvidence.trim(),
+          notes: verNotes.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to record verification');
+      }
       setVerEvidence('');
       setVerNotes('');
-      fetchRecord();
+      await fetchRecord();
+    } catch (err: any) {
+      alert(err?.message || 'Failed to record verification');
+    } finally {
+      setSavingVerification(false);
     }
-    setSavingVerification(false);
+  };
+
+  const handleOpenDocument = async (documentId: string) => {
+    setOpeningDocId(documentId);
+    try {
+      const res = await fetch('/api/admin/documents/signed-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ documentId }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || 'Unable to generate signed link');
+      }
+      window.open(data.url, '_blank', 'noopener,noreferrer');
+    } catch (err: any) {
+      alert(err?.message || 'Failed to open document');
+    } finally {
+      setOpeningDocId(null);
+    }
   };
 
   if (loading) {
     return <div style={{ padding: 40, textAlign: 'center', font: '500 15px Inter' }}>Loading application details...</div>;
+  }
+
+  if (error) {
+    return (
+      <div style={{ padding: 40, textAlign: 'center' }}>
+        <h2 style={{ color: '#C53030' }}>{error}</h2>
+        <Link href="/admin" style={{ color: '#1D5FB8', textDecoration: 'none', fontWeight: 600 }}>
+          ← Return to Applications List
+        </Link>
+      </div>
+    );
   }
 
   if (!record) {
@@ -228,16 +315,24 @@ function ApplicationDetailContent() {
             <h2 style={{ margin: '0 0 16px', font: '600 16px Poppins', color: '#0F2540' }}>Submitted Documents (Private ACL)</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {documents?.map((doc) => (
-                <div key={doc.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', border: '1px solid #D5E3F5', borderRadius: 8, background: '#F8FAFC' }}>
+                <div key={doc.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', border: '1px solid #D5E3F5', borderRadius: 8, background: '#F8FAFC', gap: 12 }}>
                   <div>
                     <div style={{ font: '600 14px Inter', color: '#0F2540' }}>📄 {doc.originalName}</div>
                     <div style={{ font: '400 12px Inter', color: '#718096' }}>
-                      {doc.kind.toUpperCase()} · {Math.round(doc.sizeBytes / 1024)} KB · Scan: <span style={{ color: '#2F855A' }}>Clean</span>
+                      {doc.kind.toUpperCase()} · {Math.round(doc.sizeBytes / 1024)} KB · Scan: <span style={{ color: '#2F855A' }}>{doc.scanStatus}</span>
                     </div>
                   </div>
-                  <span style={{ fontSize: 13, color: '#1D5FB8', fontWeight: 600 }}>
-                    Signed Storage Active
-                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenDocument(doc.id)}
+                    disabled={openingDocId === doc.id}
+                    style={{
+                      background: '#EEF5FF', border: '1px solid #D5E3F5', color: '#1D5FB8',
+                      borderRadius: 8, padding: '6px 12px', font: '600 12px Inter', cursor: 'pointer',
+                    }}
+                  >
+                    {openingDocId === doc.id ? 'Generating link...' : 'Open (15m signed link) ↗'}
+                  </button>
                 </div>
               ))}
             </div>

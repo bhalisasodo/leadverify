@@ -196,7 +196,8 @@ create table if not exists verification_records (
   evidence_reference text,
   notes text,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  constraint uq_verification_applicant_type unique (applicant_id, type)
 );
 
 create index if not exists idx_verifications_applicant on verification_records(applicant_id);
@@ -239,8 +240,8 @@ create table if not exists administrative_users (
   created_at timestamptz not null default now()
 );
 
--- 2.10 Append-Only Audit Logs
-create table if not exists audit_logs (
+-- 2.10 Append-Only Talent Audit Logs
+create table if not exists talent_audit_logs (
   id uuid primary key default gen_random_uuid(),
   actor_id text not null,
   actor_type text not null,
@@ -251,7 +252,7 @@ create table if not exists audit_logs (
   created_at timestamptz not null default now()
 );
 
-create index if not exists idx_audit_logs_entity on audit_logs(entity, entity_id);
+create index if not exists idx_talent_audit_logs_entity on talent_audit_logs(entity, entity_id);
 
 -- 3. Append-Only Immutability Triggers
 create or replace function enforce_append_only()
@@ -266,13 +267,13 @@ create trigger trg_status_history_immutable
 before update or delete on application_status_history
 for each row execute function enforce_append_only();
 
-drop trigger if exists trg_audit_logs_immutable on audit_logs;
-create trigger trg_audit_logs_immutable
-before update or delete on audit_logs
+drop trigger if exists trg_talent_audit_logs_immutable on talent_audit_logs;
+create trigger trg_talent_audit_logs_immutable
+before update or delete on talent_audit_logs
 for each row execute function enforce_append_only();
 
 -- 4. Role-Based Access Control SQL Helper
-create or replace function has_role(required_role text)
+create or replace function has_talent_role(required_role text)
 returns boolean language sql security definer as $$
   select exists (
     select 1 from administrative_users
@@ -299,29 +300,32 @@ alter table verification_records enable row level security;
 alter table consent_records enable row level security;
 alter table application_status_history enable row level security;
 alter table administrative_users enable row level security;
-alter table audit_logs enable row level security;
+alter table talent_audit_logs enable row level security;
 
 -- Admin policies
+create policy admin_read_self on administrative_users
+  for select using (auth_user_id = auth.uid() and active = true);
+
 create policy admin_read_applicants on applicants
-  for select using (has_role('reviewer'));
+  for select using (has_talent_role('reviewer'));
 
 create policy admin_update_applicants on applicants
-  for update using (has_role('reviewer'));
+  for update using (has_talent_role('reviewer'));
 
 create policy admin_read_profiles on professional_profiles
-  for select using (has_role('reviewer'));
+  for select using (has_talent_role('reviewer'));
 
 create policy admin_read_preferences on work_preferences
-  for select using (has_role('reviewer'));
+  for select using (has_talent_role('reviewer'));
 
 create policy admin_read_documents on documents
-  for select using (has_role('reviewer'));
+  for select using (has_talent_role('reviewer'));
 
 create policy admin_verifications on verification_records
-  for all using (has_role('verifier'));
+  for all using (has_talent_role('verifier'));
 
 create policy admin_status_history on application_status_history
-  for select using (has_role('reviewer'));
+  for select using (has_talent_role('reviewer'));
 
-create policy admin_audit_logs on audit_logs
-  for select using (has_role('super_admin'));
+create policy admin_talent_audit_logs on talent_audit_logs
+  for select using (has_talent_role('super_admin'));

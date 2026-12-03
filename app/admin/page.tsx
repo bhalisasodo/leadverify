@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { clientDemoDb } from '@/lib/services/clientDemo';
+import { useRouter } from 'next/navigation';
 
 interface Metrics {
   totalRegistrations: number;
@@ -23,6 +23,7 @@ const statusBadgeStyles: Record<string, { bg: string; text: string }> = {
 };
 
 export default function AdminOverviewPage() {
+  const router = useRouter();
   const [metrics, setMetrics] = useState<Metrics>({
     totalRegistrations: 0,
     newApplications: 0,
@@ -32,29 +33,47 @@ export default function AdminOverviewPage() {
   });
   const [applications, setApplications] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   // Filters
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [provinceFilter, setProvinceFilter] = useState('all');
 
-  const loadData = useCallback(() => {
+  const loadData = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
-      const m = clientDemoDb.getOverviewMetrics();
-      const list = clientDemoDb.listApplications({
-        search,
-        status: statusFilter,
-        province: provinceFilter,
-      });
-      setMetrics(m);
-      setApplications(list);
-    } catch (err) {
-      console.error('Admin fetch error:', err);
+      const params = new URLSearchParams();
+      if (search.trim()) params.set('search', search.trim());
+      if (statusFilter !== 'all') params.set('status', statusFilter);
+      if (provinceFilter !== 'all') params.set('province', provinceFilter);
+
+      const [overviewRes, listRes] = await Promise.all([
+        fetch('/api/admin/overview'),
+        fetch(`/api/admin/applications?${params.toString()}`),
+      ]);
+
+      if (overviewRes.status === 401 || listRes.status === 401) {
+        router.replace('/admin/login');
+        return;
+      }
+
+      const overviewJson = await overviewRes.json();
+      const listJson = await listRes.json();
+
+      if (!overviewRes.ok || !listRes.ok) {
+        throw new Error(overviewJson.error || listJson.error || 'Failed to load admin data');
+      }
+
+      setMetrics(overviewJson.metrics);
+      setApplications(listJson.applications || []);
+    } catch (err: any) {
+      setError(err?.message || 'Unable to load applications');
     } finally {
       setLoading(false);
     }
-  }, [search, statusFilter, provinceFilter]);
+  }, [search, statusFilter, provinceFilter, router]);
 
   useEffect(() => {
     loadData();
@@ -80,6 +99,12 @@ export default function AdminOverviewPage() {
           Refresh Data
         </button>
       </div>
+
+      {error && (
+        <div style={{ background: '#FFF5F5', border: '1px solid #FEB2B2', borderRadius: 10, padding: '12px 16px', color: '#C53030', fontSize: 14 }}>
+          {error}
+        </div>
+      )}
 
       {/* Metric Cards Row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14 }}>
@@ -132,6 +157,7 @@ export default function AdminOverviewPage() {
           <option value="additional_information_required">Additional Info Required</option>
           <option value="verification_pending">Verification Pending</option>
           <option value="verified">Verified</option>
+          <option value="unsuccessful">Unsuccessful</option>
           <option value="withdrawn">Withdrawn</option>
         </select>
 
@@ -156,81 +182,80 @@ export default function AdminOverviewPage() {
         </select>
       </div>
 
-      {/* Applications Table */}
+      {/* Applications Table Card */}
       <div style={{ background: '#fff', border: '1px solid #D5E3F5', borderRadius: 14, overflow: 'hidden' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #D5E3F5' }}>
-              <th scope="col" style={{ textAlign: 'left', padding: '12px 16px', font: '600 12px Poppins', letterSpacing: '.08em', color: '#44546A' }}>REFERENCE</th>
-              <th scope="col" style={{ textAlign: 'left', padding: '12px 16px', font: '600 12px Poppins', letterSpacing: '.08em', color: '#44546A' }}>APPLICANT</th>
-              <th scope="col" style={{ textAlign: 'left', padding: '12px 16px', font: '600 12px Poppins', letterSpacing: '.08em', color: '#44546A' }}>JOB TITLE</th>
-              <th scope="col" style={{ textAlign: 'left', padding: '12px 16px', font: '600 12px Poppins', letterSpacing: '.08em', color: '#44546A' }}>PROVINCE</th>
-              <th scope="col" style={{ textAlign: 'left', padding: '12px 16px', font: '600 12px Poppins', letterSpacing: '.08em', color: '#44546A' }}>STATUS</th>
-              <th scope="col" style={{ textAlign: 'right', padding: '12px 16px', font: '600 12px Poppins', letterSpacing: '.08em', color: '#44546A' }}>ACTION</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading && (
-              <tr>
-                <td colSpan={6} style={{ padding: '32px 16px', textAlign: 'center', color: '#718096', font: '400 14px Inter' }}>
-                  Loading applications...
-                </td>
-              </tr>
-            )}
+        <div style={{ padding: '16px 20px', borderBottom: '1px solid #E1ECFA', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <h2 style={{ margin: 0, font: '600 16px Poppins', color: '#0F2540' }}>Recent applications</h2>
+          <span style={{ font: '400 13px Inter', color: '#718096' }}>{applications.length} matching records</span>
+        </div>
 
-            {!loading && applications.length === 0 && (
-              <tr>
-                <td colSpan={6} style={{ padding: '32px 16px', textAlign: 'center', color: '#718096', font: '400 14px Inter' }}>
-                  No applications match your filter criteria.
-                </td>
-              </tr>
-            )}
-
-            {!loading && applications.map((rec) => {
-              const statusStyle = statusBadgeStyles[rec.applicant.status] || { bg: '#EEF5FF', text: '#1D5FB8' };
-              const primaryCat = rec.categories?.find((c: any) => c.isPrimary)?.name || rec.categories?.[0]?.name || 'Commercial';
-
-              return (
-                <tr key={rec.applicant.id} style={{ borderTop: '1px solid #D5E3F5' }}>
-                  <td style={{ padding: '14px 16px', font: '600 14px Poppins', color: '#1D5FB8' }}>
-                    {rec.applicant.reference}
-                  </td>
-                  <td style={{ padding: '14px 16px', font: '500 14px Inter', color: '#0F2540' }}>
-                    <div>{rec.applicant.firstName} {rec.applicant.lastName}</div>
-                    <div style={{ fontSize: 12, color: '#718096' }}>{rec.applicant.email}</div>
-                  </td>
-                  <td style={{ padding: '14px 16px', font: '400 14px Inter', color: '#44546A' }}>
-                    <div>{rec.profile?.jobTitle || primaryCat}</div>
-                    <div style={{ fontSize: 12, color: '#718096' }}>{rec.profile?.yearsExperience ? `${rec.profile.yearsExperience} yrs` : ''}</div>
-                  </td>
-                  <td style={{ padding: '14px 16px', font: '400 14px Inter', color: '#44546A' }}>
-                    {rec.applicant.province || 'South Africa'}
-                  </td>
-                  <td style={{ padding: '14px 16px' }}>
-                    <span style={{
-                      font: '600 12px Inter', background: statusStyle.bg, color: statusStyle.text,
-                      borderRadius: 999, padding: '4px 12px', whiteSpace: 'nowrap', display: 'inline-block',
-                      textTransform: 'capitalize',
-                    }}>
-                      {rec.applicant.status.replace(/_/g, ' ')}
-                    </span>
-                  </td>
-                  <td style={{ padding: '14px 16px', textAlign: 'right' }}>
-                    <Link
-                      href={`/admin/applications/detail?id=${rec.applicant.id}`}
-                      style={{
-                        padding: '6px 14px', borderRadius: 8, background: '#1D5FB8', color: '#fff',
-                        textDecoration: 'none', font: '600 13px Inter', display: 'inline-block',
-                      }}
-                    >
-                      Review
-                    </Link>
-                  </td>
+        {loading ? (
+          <div style={{ padding: 48, textAlign: 'center', font: '500 15px Inter', color: '#44546A' }}>
+            Loading applications...
+          </div>
+        ) : applications.length === 0 ? (
+          <div style={{ padding: 48, textAlign: 'center', font: '500 15px Inter', color: '#718096' }}>
+            No applications match the current filters.
+          </div>
+        ) : (
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+              <thead>
+                <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #E1ECFA', fontSize: 12, color: '#44546A', textTransform: 'uppercase' }}>
+                  <th style={{ padding: '12px 18px', fontWeight: 600 }}>Reference</th>
+                  <th style={{ padding: '12px 18px', fontWeight: 600 }}>Applicant</th>
+                  <th style={{ padding: '12px 18px', fontWeight: 600 }}>Primary Category</th>
+                  <th style={{ padding: '12px 18px', fontWeight: 600 }}>Location</th>
+                  <th style={{ padding: '12px 18px', fontWeight: 600 }}>Status</th>
+                  <th style={{ padding: '12px 18px', fontWeight: 600 }}>Submitted</th>
+                  <th style={{ padding: '12px 18px', fontWeight: 600, textAlign: 'right' }}>Action</th>
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
+              </thead>
+              <tbody style={{ fontSize: 14 }}>
+                {applications.map((item) => {
+                  const app = item.applicant;
+                  const prof = item.profile;
+                  const primaryCat = item.categories?.find((c: any) => c.isPrimary)?.name || 'Sales';
+                  const badge = statusBadgeStyles[app.status] || { bg: '#EDF2F7', text: '#4A5568' };
+
+                  return (
+                    <tr key={app.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
+                      <td style={{ padding: '14px 18px', fontWeight: 600, color: '#1D5FB8' }}>{app.reference}</td>
+                      <td style={{ padding: '14px 18px' }}>
+                        <div style={{ fontWeight: 600, color: '#0F2540' }}>{app.firstName} {app.lastName}</div>
+                        <div style={{ fontSize: 12, color: '#718096' }}>{prof?.jobTitle || app.email}</div>
+                      </td>
+                      <td style={{ padding: '14px 18px', color: '#44546A' }}>{primaryCat}</td>
+                      <td style={{ padding: '14px 18px', color: '#44546A' }}>{app.city}, {app.province}</td>
+                      <td style={{ padding: '14px 18px' }}>
+                        <span style={{
+                          padding: '4px 10px', borderRadius: 12, fontSize: 12, fontWeight: 600,
+                          background: badge.bg, color: badge.text, textTransform: 'capitalize', whiteSpace: 'nowrap',
+                        }}>
+                          {app.status.replace(/_/g, ' ')}
+                        </span>
+                      </td>
+                      <td style={{ padding: '14px 18px', color: '#718096', fontSize: 13 }}>
+                        {new Date(app.createdAt).toLocaleDateString()}
+                      </td>
+                      <td style={{ padding: '14px 18px', textAlign: 'right' }}>
+                        <Link
+                          href={`/admin/applications/detail?id=${encodeURIComponent(app.id)}`}
+                          style={{
+                            color: '#1D5FB8', fontWeight: 600, textDecoration: 'none', fontSize: 13,
+                            background: '#EEF5FF', padding: '6px 12px', borderRadius: 6,
+                          }}
+                        >
+                          Review →
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -26,15 +26,37 @@ function StatusContent() {
   const [withdrawnNotice, setWithdrawnNotice] = useState(false);
 
   useEffect(() => {
-    import('@/lib/services/clientDemo').then(({ clientDemoDb }) => {
-      const app = clientDemoDb.getApplicationByToken(token);
-      if (app) {
-        setData(app);
-      } else {
-        setError('No active application found matching this token.');
-      }
+    if (!token) {
+      setError('A valid status token is required.');
       setLoading(false);
-    });
+      return;
+    }
+
+    let cancelled = false;
+    fetch(`/api/applications/status?token=${encodeURIComponent(token)}`)
+      .then(async (res) => {
+        const json = await res.json();
+        if (!res.ok || !json.ok) {
+          throw new Error(json.error || 'No active application found matching this token.');
+        }
+        return json;
+      })
+      .then((json) => {
+        if (!cancelled) {
+          setData(json);
+          setLoading(false);
+        }
+      })
+      .catch((err: any) => {
+        if (!cancelled) {
+          setError(err?.message || 'Unable to load application status.');
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [token]);
 
   const handleWithdraw = async () => {
@@ -43,18 +65,38 @@ function StatusContent() {
     }
 
     setWithdrawing(true);
-    const { clientDemoDb } = await import('@/lib/services/clientDemo');
-    const ok = clientDemoDb.withdrawApplication(token);
-    if (ok) {
+    try {
+      const res = await fetch('/api/applications/withdraw', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        alert(json.error || 'Unable to withdraw application.');
+        return;
+      }
+
       setWithdrawnNotice(true);
       if (data?.applicant) {
         setData({
           ...data,
           applicant: { ...data.applicant, status: 'withdrawn' },
+          history: [
+            {
+              toStatus: 'withdrawn',
+              changedAt: new Date().toISOString(),
+              note: 'Voluntary withdrawal via secure link',
+            },
+            ...(data.history || []),
+          ],
         });
       }
+    } catch {
+      alert('Network error processing withdrawal.');
+    } finally {
+      setWithdrawing(false);
     }
-    setWithdrawing(false);
   };
 
   if (loading) {

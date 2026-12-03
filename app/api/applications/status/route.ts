@@ -1,7 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { applicationService } from '@/lib/services/applications';
+import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';
 
 export async function GET(req: NextRequest) {
+  const ip = getClientIp(req);
+  const rate = checkRateLimit(`status:${ip}`, 30, 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { ok: false, error: 'Too many requests. Please try again shortly.' },
+      { status: 429 }
+    );
+  }
+
   const token = req.nextUrl.searchParams.get('token');
   if (!token) {
     return NextResponse.json({ ok: false, error: 'Token is required' }, { status: 400 });
@@ -12,7 +22,6 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ ok: false, error: 'Application not found or link has expired' }, { status: 404 });
   }
 
-  // Return non-sensitive status view for the applicant
   return NextResponse.json({
     ok: true,
     applicant: {

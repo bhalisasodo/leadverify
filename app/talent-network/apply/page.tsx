@@ -59,6 +59,7 @@ export default function TalentApplyPage() {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [draftNotice, setDraftNotice] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [honeypot, setHoneypot] = useState('');
 
   const {
     register,
@@ -119,7 +120,7 @@ export default function TalentApplyPage() {
         referencesText: '',
       },
       consent: {
-        consentProcessing: true,
+        consentProcessing: false as unknown as true,
         consentSharing: false,
         consentMarketing: false,
       },
@@ -191,39 +192,61 @@ export default function TalentApplyPage() {
     setUploadingCv(true);
     setUploadError(null);
 
-    // Validate size and format
     if (file.size > 10 * 1024 * 1024) {
       setUploadError('File exceeds 10MB limit');
       setUploadingCv(false);
       return;
     }
 
-    const fakePath = `applicant-documents/cv/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-    setValue('documents.cv', {
-      kind: 'cv',
-      storagePath: fakePath,
-      originalName: file.name,
-      mimeType: file.type || 'application/pdf',
-      sizeBytes: file.size,
-    }, { shouldValidate: true });
-    setUploadingCv(false);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('kind', 'cv');
+
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      const json = await res.json();
+
+      if (!res.ok || !json.ok || !json.file) {
+        setUploadError(json.error || 'Failed to upload CV. Please check the file format and try again.');
+        return;
+      }
+
+      setValue('documents.cv', json.file, { shouldValidate: true });
+    } catch {
+      setUploadError('Network error uploading file. Please try again.');
+    } finally {
+      setUploadingCv(false);
+    }
   };
 
   const onSubmit = async (data: FullApplicationInput) => {
     setServerError(null);
     try {
-      const { clientDemoDb } = await import('@/lib/services/clientDemo');
-      const result = clientDemoDb.submitApplication(data);
+      const res = await fetch('/api/applications/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...data, website: honeypot }),
+      });
+      const result = await res.json();
 
-      // Clear draft on successful submission
+      if (!res.ok || !result.ok) {
+        setServerError(result.error || 'Unable to submit your application. Please review your details and try again.');
+        return;
+      }
+
       try {
         localStorage.removeItem('leadverify_talent_draft');
-      } catch (e) {
+      } catch {
         // Ignore
       }
 
-      router.push(`/talent-network/apply/confirmation?ref=${encodeURIComponent(result.reference)}&token=${encodeURIComponent(result.statusToken)}`);
-    } catch (err: any) {
+      router.push(
+        `/talent-network/apply/confirmation?ref=${encodeURIComponent(result.reference)}&token=${encodeURIComponent(result.statusToken)}`
+      );
+    } catch {
       setServerError('A network error occurred while submitting. Please try again.');
     }
   };
@@ -277,6 +300,18 @@ export default function TalentApplyPage() {
         {/* Form Wizard Area */}
         <main>
           <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
+            {/* Accessible anti-spam honeypot field */}
+            <div style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }} aria-hidden="true">
+              <label htmlFor="lv-website-trap">Website</label>
+              <input
+                id="lv-website-trap"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </div>
             {serverError && (
               <div style={{ background: '#FFF5F5', border: '1px solid #FEB2B2', borderRadius: 8, padding: 14, color: '#C53030', fontSize: 14 }}>
                 {serverError}

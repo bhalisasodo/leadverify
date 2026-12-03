@@ -1,11 +1,15 @@
 /** @type {import('next').NextConfig} */
-const isGithubActions = process.env.GITHUB_ACTIONS === 'true';
+const isStaticExport = process.env.STATIC_EXPORT === 'true';
 
 const nextConfig = {
-  output: 'export',
-  basePath: isGithubActions ? '/leadverify' : '',
+  ...(isStaticExport
+    ? {
+        output: 'export',
+        basePath: '/leadverify',
+      }
+    : {}),
   images: {
-    unoptimized: true,
+    unoptimized: isStaticExport,
   },
 };
 
