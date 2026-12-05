@@ -105,7 +105,7 @@ function StatusContent() {
 
   if (error || !data) {
     return (
-      <div style={{ maxWidth: 560, margin: '60px auto', padding: 32, background: '#FFF5F5', border: '1px solid #FEB2B2', borderRadius: 12, textAlign: 'center' }}>
+      <div style={{ maxWidth: 560, margin: '40px 16px', padding: 24, background: '#FFF5F5', border: '1px solid #FEB2B2', borderRadius: 12, textAlign: 'center' }}>
         <h2 style={{ color: '#C53030', margin: '0 0 12px', font: '700 24px Poppins' }}>Unable to Access Application</h2>
         <p style={{ color: '#44546A', fontSize: 15 }}>{error || 'The status link is invalid or has expired.'}</p>
         <Link href="/talent-network" style={{ display: 'inline-block', marginTop: 16, color: '#1D5FB8', fontWeight: 600, textDecoration: 'none' }}>
@@ -118,7 +118,7 @@ function StatusContent() {
   const { applicant, history } = data;
 
   return (
-    <div style={{ maxWidth: 760, margin: '0 auto', padding: '0 24px', boxSizing: 'border-box' }}>
+    <div className="lv-narrow-container">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
         {withdrawnNotice && (
           <div style={{ background: '#FFF5F5', border: '1px solid #FEB2B2', borderRadius: 8, padding: 16, color: '#C53030', font: '500 14px Inter' }}>
@@ -129,7 +129,7 @@ function StatusContent() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
           <div>
             <div style={{ font: '600 12px Poppins', letterSpacing: '.12em', color: '#1D5FB8', textTransform: 'uppercase' }}>Talent Application Tracker</div>
-            <h1 style={{ margin: '4px 0 0', font: '700 32px Poppins', color: '#0F2540' }}>Hello, {applicant.firstName}</h1>
+            <h1 style={{ margin: '4px 0 0', font: '700 clamp(24px,6.5vw,32px)/1.2 Poppins', color: '#0F2540' }}>Hello, {applicant.firstName}</h1>
             <div style={{ font: '500 15px Inter', color: '#44546A', marginTop: 4 }}>
               Reference: <strong style={{ color: '#0F2540' }}>{applicant.reference || refParam}</strong>
             </div>
@@ -192,7 +192,7 @@ function StatusContent() {
 export default function StatusPage() {
   return (
     <>
-      <header style={{ background: '#fff', borderBottom: '1px solid #E1ECFA', padding: '0 48px', display: 'flex', alignItems: 'center', minHeight: 64 }}>
+      <header className="lv-apply-header">
         <Link href="/talent-network" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
           <LogoMark />
           <span style={{ font: '700 22px/1 Poppins,sans-serif', letterSpacing: '-0.02em' }}>
@@ -201,7 +201,7 @@ export default function StatusPage() {
         </Link>
       </header>
 
-      <main style={{ padding: '60px 0 90px', background: '#F8FAFC', minHeight: 'calc(100vh - 64px)' }}>
+      <main className="lv-narrow-main" style={{ background: '#F8FAFC', minHeight: 'calc(100vh - 64px)' }}>
         <Suspense fallback={<div style={{ textAlign: 'center', padding: 40, font: '500 15px Inter' }}>Loading application status...</div>}>
           <StatusContent />
         </Suspense>

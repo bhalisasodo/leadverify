@@ -207,13 +207,13 @@ function ApplicationDetailContent() {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 24, alignItems: 'start' }}>
+      <div className="lv-admin-detail-grid">
         {/* Left Column: Submitted Application Details */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           {/* Section 1: Contact & Personal */}
           <div style={{ background: '#fff', border: '1px solid #D5E3F5', borderRadius: 12, padding: 24 }}>
             <h2 style={{ margin: '0 0 16px', font: '600 16px Poppins', color: '#0F2540' }}>Contact & Personal Details</h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, fontSize: 14 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 16, fontSize: 14 }}>
               <div><strong style={{ color: '#718096' }}>Email:</strong> <div style={{ color: '#0F2540', marginTop: 2 }}>{applicant.email}</div></div>
               <div><strong style={{ color: '#718096' }}>Phone:</strong> <div style={{ color: '#0F2540', marginTop: 2 }}>{applicant.phone || '—'}</div></div>
               <div><strong style={{ color: '#718096' }}>Location:</strong> <div style={{ color: '#0F2540', marginTop: 2 }}>{applicant.city}, {applicant.province}</div></div>
@@ -225,7 +225,7 @@ function ApplicationDetailContent() {
           <div style={{ background: '#fff', border: '1px solid #D5E3F5', borderRadius: 12, padding: 24 }}>
             <h2 style={{ margin: '0 0 16px', font: '600 16px Poppins', color: '#0F2540' }}>Professional Experience</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontSize: 14 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
+              <div className="lv-admin-profile-grid">
                 <div><strong style={{ color: '#718096' }}>Job Title:</strong> <div style={{ color: '#0F2540', marginTop: 2 }}>{profile?.jobTitle || '—'}</div></div>
                 <div><strong style={{ color: '#718096' }}>Experience:</strong> <div style={{ color: '#0F2540', marginTop: 2 }}>{profile?.yearsExperience ? `${profile.yearsExperience} years` : '—'}</div></div>
                 <div><strong style={{ color: '#718096' }}>Status:</strong> <div style={{ color: '#0F2540', marginTop: 2 }}>{profile?.employmentStatus || '—'}</div></div>
@@ -300,7 +300,7 @@ function ApplicationDetailContent() {
           {/* Section 4: Work Preferences */}
           <div style={{ background: '#fff', border: '1px solid #D5E3F5', borderRadius: 12, padding: 24 }}>
             <h2 style={{ margin: '0 0 16px', font: '600 16px Poppins', color: '#0F2540' }}>Work & Compensation Preferences</h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, fontSize: 14 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 16, fontSize: 14 }}>
               <div><strong style={{ color: '#718096' }}>Engagements:</strong> <div style={{ color: '#0F2540', marginTop: 2 }}>{preferences?.engagementTypes?.join(', ') || '—'}</div></div>
               <div><strong style={{ color: '#718096' }}>Work Modes:</strong> <div style={{ color: '#0F2540', marginTop: 2 }}>{preferences?.workModes?.join(', ') || '—'}</div></div>
               <div><strong style={{ color: '#718096' }}>Weekly Hours:</strong> <div style={{ color: '#0F2540', marginTop: 2 }}>{preferences?.weeklyAvailability || '—'}</div></div>

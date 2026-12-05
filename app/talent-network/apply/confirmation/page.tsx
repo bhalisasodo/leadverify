@@ -27,7 +27,7 @@ function ConfirmationContent() {
   const token = searchParams.get('token') || '';
 
   return (
-    <div style={{ maxWidth: 680, margin: '0 auto', padding: '0 24px', boxSizing: 'border-box', width: '100%' }}>
+    <div className="lv-narrow-container">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
         {/* Check icon + heading */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'flex-start' }}>
@@ -40,23 +40,23 @@ function ConfirmationContent() {
               <path d="M9 16.5L14 21.5L23 11" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </div>
-          <h1 style={{ margin: 0, font: '700 36px/1.15 Poppins', color: '#0F2540' }}>Application received</h1>
+          <h1 style={{ margin: 0, font: '700 clamp(26px,7vw,36px)/1.15 Poppins', color: '#0F2540' }}>Application received</h1>
           <p style={{ margin: 0, font: '400 16px/1.6 Inter', color: '#44546A' }}>
             Thank you for registering. We have sent a confirmation email to your address. Please keep your reference number to check your status or manage your registration.
           </p>
         </div>
 
         {/* Reference box */}
-        <div style={{ background: '#EEF5FF', border: '1px solid #D5E3F5', borderRadius: 14, padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div style={{ background: '#EEF5FF', border: '1px solid #D5E3F5', borderRadius: 14, padding: '20px 20px', display: 'flex', flexDirection: 'column', gap: 6 }}>
           <div style={{ font: '600 11px Poppins', letterSpacing: '.12em', textTransform: 'uppercase', color: '#1D5FB8' }}>Your Reference Number</div>
-          <div style={{ font: '700 32px/1 Poppins', color: '#0F2540' }}>{reference}</div>
+          <div style={{ font: '700 clamp(22px,7vw,32px)/1.1 Poppins', overflowWrap: 'anywhere', color: '#0F2540' }}>{reference}</div>
           <div style={{ font: '400 13px Inter', color: '#44546A', marginTop: 4 }}>
             Quote this reference whenever contacting LeadVerify support.
           </div>
         </div>
 
         {/* Status Tracker */}
-        <div style={{ background: '#fff', border: '1px solid #D5E3F5', borderRadius: 14, padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <div style={{ background: '#fff', border: '1px solid #D5E3F5', borderRadius: 14, padding: '20px 20px', display: 'flex', flexDirection: 'column', gap: 18 }}>
           <div style={{ font: '600 15px Poppins', color: '#0F2540' }}>Verification Workflow Progress</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             {STATUS_STEPS.map(({ label, active, desc }, i) => (
@@ -113,7 +113,7 @@ function ConfirmationContent() {
 export default function ConfirmationPage() {
   return (
     <>
-      <div style={{ background: '#fff', borderBottom: '1px solid #E1ECFA', padding: '0 48px', display: 'flex', alignItems: 'center', minHeight: 64 }}>
+      <div className="lv-apply-header">
         <Link href="/talent-network" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
           <LogoMark />
           <span style={{ font: '700 22px/1 Poppins,sans-serif', letterSpacing: '-0.02em' }}>
@@ -122,7 +122,7 @@ export default function ConfirmationPage() {
         </Link>
       </div>
 
-      <main style={{ padding: '60px 0 90px', background: '#fff' }}>
+      <main className="lv-narrow-main" style={{ background: '#fff' }}>
         <Suspense fallback={<div style={{ textAlign: 'center', padding: 40, font: '500 15px Inter' }}>Loading confirmation...</div>}>
           <ConfirmationContent />
         </Suspense>

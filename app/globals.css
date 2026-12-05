@@ -377,3 +377,45 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ── Mobile polish (added with page wiring) ──────────────────────────────── */
+.lv-section-gallery {
+  padding: 72px 0 0;
+}
+
+.lv-section-gallery-bottom {
+  padding: 0 0 80px;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+h1,
+h2,
+h3 {
+  overflow-wrap: break-word;
+}
+
+/* Keep the floating hero card on-screen between tablet and desktop widths */
+@media (min-width: 901px) and (max-width: 1160px) {
+  .lv-hero-card-wrap {
+    left: 12px;
+  }
+}
+
+@media (max-width: 767px) {
+  .lv-section-gallery {
+    padding: 40px 0 0;
+  }
+
+  .lv-section-gallery-bottom {
+    padding: 0 0 48px;
+  }
+
+  /* Large tap targets for the wizard's primary controls */
+  .lv-apply-layout button {
+    min-height: 44px;
+  }
+}

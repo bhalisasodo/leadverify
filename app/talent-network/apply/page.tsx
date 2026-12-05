@@ -31,11 +31,10 @@ function LogoMark({ stroke = '#5DA9FF', checkStroke = '#2B85E8' }: { stroke?: st
 const labelStyle: React.CSSProperties = { font: '500 14px Inter', color: '#44546A', marginBottom: 6, display: 'block' };
 const inputStyle: React.CSSProperties = {
   width: '100%', boxSizing: 'border-box', padding: '10px 14px',
-  border: '1px solid #9DB4D0', borderRadius: 8, font: '400 15px Inter',
+  border: '1px solid #9DB4D0', borderRadius: 8, font: '400 16px Inter', minHeight: 46,
   color: '#0F2540', outline: 'none',
 };
 const errorText: React.CSSProperties = { color: '#E53E3E', fontSize: 13, marginTop: 4, fontFamily: 'Inter' };
-const fieldRow: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 20 };
 const fieldGroup: React.CSSProperties = { display: 'flex', flexDirection: 'column' };
 
 const STEP_LABELS = ['Personal', 'Professional', 'Expertise', 'Preferences', 'Documents', 'Consent'];
@@ -254,14 +253,14 @@ export default function TalentApplyPage() {
   return (
     <div style={{ background: '#fff', minHeight: '100vh', fontFamily: 'Inter, sans-serif' }}>
       {/* Top bar */}
-      <header style={{ background: '#fff', borderBottom: '1px solid #E1ECFA', padding: '0 48px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 64 }}>
+      <header className="lv-apply-header">
         <Link href="/talent-network" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
           <LogoMark />
           <span style={{ font: '700 22px/1 Poppins,sans-serif', letterSpacing: '-0.02em' }}>
             <span style={{ color: '#2B85E8' }}>Lead</span><span style={{ color: '#5DA9FF' }}>Verify</span>
           </span>
         </Link>
-        <div style={{ font: '500 13px Inter', color: '#44546A' }}>Talent Network Registration</div>
+        <div className="lv-apply-header-subtitle" style={{ font: '500 13px Inter', color: '#44546A' }}>Talent Network Registration</div>
       </header>
 
       {draftNotice && (
@@ -271,9 +270,20 @@ export default function TalentApplyPage() {
       )}
 
       {/* Main Container */}
-      <div style={{ maxWidth: 1120, margin: '0 auto', padding: '40px 32px', display: 'grid', gridTemplateColumns: '240px 1fr', gap: 48, boxSizing: 'border-box' }}>
+      <div className="lv-apply-layout">
+        {/* Mobile step indicator */}
+        <div className="lv-mobile-stepper" aria-label={`Step ${step} of ${STEP_LABELS.length}`}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
+            <span style={{ font: '600 14px Poppins', color: '#0F2540' }}>{STEP_LABELS[step - 1]}</span>
+            <span style={{ font: '500 12px Inter', color: '#44546A' }}>Step {step} of {STEP_LABELS.length}</span>
+          </div>
+          <div style={{ height: 6, borderRadius: 3, background: '#EEF5FF', overflow: 'hidden' }}>
+            <div style={{ width: `${(step / STEP_LABELS.length) * 100}%`, height: '100%', background: '#1D5FB8', transition: 'width .2s' }} />
+          </div>
+        </div>
+
         {/* Step indicator sidebar */}
-        <aside>
+        <aside className="lv-apply-sidebar">
           <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
             {STEP_LABELS.map((lbl, i) => {
               const n = i + 1;
@@ -298,7 +308,7 @@ export default function TalentApplyPage() {
         </aside>
 
         {/* Form Wizard Area */}
-        <main>
+        <main style={{ minWidth: 0 }}>
           <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
             {/* Accessible anti-spam honeypot field */}
             <div style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }} aria-hidden="true">
@@ -327,7 +337,7 @@ export default function TalentApplyPage() {
                   <p style={{ margin: '8px 0 0', font: '400 15px Inter', color: '#44546A' }}>We use these details to contact you about your application.</p>
                 </div>
 
-                <div style={fieldRow}>
+                <div className="lv-field-row">
                   <div style={fieldGroup}>
                     <label style={labelStyle}>First name *</label>
                     <input style={inputStyle} {...register('personal.firstName')} placeholder="e.g. Sipho" />
@@ -340,7 +350,7 @@ export default function TalentApplyPage() {
                   </div>
                 </div>
 
-                <div style={fieldRow}>
+                <div className="lv-field-row">
                   <div style={fieldGroup}>
                     <label style={labelStyle}>Email address *</label>
                     <input style={inputStyle} type="email" {...register('personal.email')} placeholder="sipho@example.co.za" />
@@ -353,7 +363,7 @@ export default function TalentApplyPage() {
                   </div>
                 </div>
 
-                <div style={fieldRow}>
+                <div className="lv-field-row">
                   <div style={fieldGroup}>
                     <label style={labelStyle}>City *</label>
                     <input style={inputStyle} {...register('personal.city')} placeholder="e.g. Johannesburg" />
@@ -379,7 +389,7 @@ export default function TalentApplyPage() {
                   <p style={{ margin: '8px 0 0', font: '400 15px Inter', color: '#44546A' }}>Tell us about your sales and commercial experience.</p>
                 </div>
 
-                <div style={fieldRow}>
+                <div className="lv-field-row">
                   <div style={fieldGroup}>
                     <label style={labelStyle}>Current or recent job title *</label>
                     <input style={inputStyle} {...register('professional.jobTitle')} placeholder="e.g. B2B Account Executive" />
@@ -393,7 +403,7 @@ export default function TalentApplyPage() {
                   </div>
                 </div>
 
-                <div style={fieldRow}>
+                <div className="lv-field-row">
                   <div style={fieldGroup}>
                     <label style={labelStyle}>Years of sales / commercial experience *</label>
                     <select style={inputStyle} {...register('professional.yearsExperience')}>
@@ -411,7 +421,7 @@ export default function TalentApplyPage() {
                   <textarea style={{ ...inputStyle, minHeight: 90 }} {...register('professional.biography')} placeholder="Summarise your key achievements and commercial strengths..." />
                 </div>
 
-                <div style={fieldRow}>
+                <div className="lv-field-row">
                   <div style={fieldGroup}>
                     <label style={labelStyle}>LinkedIn profile URL (optional)</label>
                     <input style={inputStyle} {...register('professional.linkedinUrl')} placeholder="https://linkedin.com/in/username" />
@@ -635,7 +645,7 @@ export default function TalentApplyPage() {
                   {errors.preferences?.workModes && <span style={errorText}>{errors.preferences.workModes.message}</span>}
                 </div>
 
-                <div style={fieldRow}>
+                <div className="lv-field-row">
                   <div style={fieldGroup}>
                     <label style={labelStyle}>Weekly availability *</label>
                     <select style={inputStyle} {...register('preferences.weeklyAvailability')}>
@@ -648,7 +658,7 @@ export default function TalentApplyPage() {
                   </div>
                 </div>
 
-                <div style={fieldRow}>
+                <div className="lv-field-row">
                   <div style={fieldGroup}>
                     <label style={labelStyle}>Preferred compensation structure *</label>
                     <select style={inputStyle} {...register('preferences.compensationStructure')}>
@@ -774,7 +784,7 @@ export default function TalentApplyPage() {
                   <strong>Important Notice:</strong> Registration is 100% free and does not guarantee employment, client placement, contracts or earnings. You may update or withdraw your registration at any time.
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div className="lv-form-footer-actions" style={{ justifyContent: 'space-between' }}>
                   <button type="button" onClick={handlePrevStep} style={{ minHeight: 48, padding: '0 24px', borderRadius: 10, border: '1.5px solid #1D5FB8', background: '#fff', color: '#1D5FB8', font: '600 15px Poppins', cursor: 'pointer' }}>
                     Back
                   </button>
@@ -796,9 +806,9 @@ export default function TalentApplyPage() {
 
             {/* Bottom Nav for Steps 1–5 */}
             {step < 6 && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 16, borderTop: '1px solid #D5E3F5' }}>
+              <div className="lv-form-footer">
                 <span style={{ font: '400 13px Inter', color: '#44546A' }}>Your progress is automatically saved.</span>
-                <div style={{ display: 'flex', gap: 12 }}>
+                <div className="lv-form-footer-actions">
                   {step > 1 && (
                     <button type="button" onClick={handlePrevStep} style={{ minHeight: 44, padding: '0 20px', borderRadius: 10, border: '1.5px solid #1D5FB8', background: '#fff', color: '#1D5FB8', font: '600 14px Poppins', cursor: 'pointer' }}>
                       Back

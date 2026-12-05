@@ -1,19 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { SiteHeader } from '@/components/SiteHeader';
 
 /* ─── SVG helpers ────────────────────────────────────────────────────────── */
-function LogoMark({ stroke = '#5DA9FF', checkStroke = '#2B85E8' }: { stroke?: string; checkStroke?: string }) {
-  return (
-    <svg width="38" height="38" viewBox="0 0 100 100" aria-hidden="true">
-      <circle cx="45" cy="42" r="30" fill="none" stroke={stroke} strokeWidth="12" />
-      <path d="M67 64L88 85" stroke={stroke} strokeWidth="12" strokeLinecap="round" />
-      <path d="M31 42L41 52L58 31" fill="none" stroke={checkStroke} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 export default function TalentNetworkPage() {
-  const inner = { maxWidth: 1120, margin: '0 auto', padding: '0 32px', boxSizing: 'border-box' as const, width: '100%' };
   const btnPrimary: React.CSSProperties = {
     display: 'inline-flex', alignItems: 'center', minHeight: 52,
     padding: '0 28px', borderRadius: 12, font: '600 16px Poppins',
@@ -91,41 +81,23 @@ export default function TalentNetworkPage() {
   return (
     <>
       {/* ── HEADER ──────────────────────────────────────────────────────── */}
-      <header style={{ background: '#fff', borderBottom: '1px solid #E1ECFA' }}>
-        <div style={{ ...inner, display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 76, gap: 16, flexWrap: 'wrap' }}>
-          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
-            <LogoMark />
-            <span style={{ font: '700 24px/1 Poppins,sans-serif', letterSpacing: '-0.02em' }}>
-              <span style={{ color: '#2B85E8' }}>Lead</span><span style={{ color: '#5DA9FF' }}>Verify</span>
-            </span>
-          </Link>
-          <nav style={{ display: 'flex', gap: 28, alignItems: 'center', flexWrap: 'wrap', font: '500 15px Inter' }}>
-            <Link href="/"          style={{ color: '#44546A', textDecoration: 'none' }}>Home</Link>
-            <Link href="/#services" style={{ color: '#44546A', textDecoration: 'none' }}>Services</Link>
-            <Link href="/#process"  style={{ color: '#44546A', textDecoration: 'none' }}>How We Work</Link>
-            <Link href="/#team"     style={{ color: '#44546A', textDecoration: 'none' }}>Team</Link>
-            <Link href="/#work"     style={{ color: '#44546A', textDecoration: 'none' }}>Our Work</Link>
-            <Link href="/talent-network" style={{ color: '#1D5FB8', textDecoration: 'none', fontWeight: 600 }}>Talent Network</Link>
-            <Link href="/#contact"  style={btnOutline}>Book a Discovery Call</Link>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader variant="talent" />
 
       {/* ── HERO ────────────────────────────────────────────────────────── */}
-      <section style={{ background: 'linear-gradient(180deg,#EEF5FF,#fff)', padding: '80px 0' }}>
-        <div style={{ ...inner, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(340px,1fr))', gap: 56, alignItems: 'center' }}>
+      <section className="lv-section-compact" style={{ background: 'linear-gradient(180deg,#EEF5FF,#fff)' }}>
+        <div className="lv-container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,340px),1fr))', gap: 56, alignItems: 'center' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <div style={{ font: '600 13px Poppins', letterSpacing: '.14em', color: '#1D5FB8', textTransform: 'uppercase' }}>
               LeadVerify Talent Network · South Africa
             </div>
-            <h1 style={{ margin: 0, font: '700 52px/1.1 Poppins', color: '#0F2540', letterSpacing: '-0.02em' }}>
+            <h1 style={{ margin: 0, font: '700 clamp(32px,8.5vw,52px)/1.1 Poppins', color: '#0F2540', letterSpacing: '-0.02em' }}>
               Your skills deserve better{' '}
               <span style={{ color: '#2B85E8' }}>opportunities</span>.
             </h1>
             <p style={{ margin: 0, font: '400 19px/1.6 Inter', color: '#44546A', maxWidth: 640 }}>
               Join a growing network of sales professionals and commercial talent. Build your professional profile, showcase your expertise and position yourself for future business opportunities.
             </p>
-            <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+            <div className="lv-btn-row">
               <a href="#apply" style={btnPrimary}>Register for free</a>
               <a href="#how"   style={btnOutline}>How it works</a>
             </div>
@@ -147,11 +119,11 @@ export default function TalentNetworkPage() {
       </section>
 
       {/* ── WHAT IT IS ──────────────────────────────────────────────────── */}
-      <section style={{ background: '#fff', padding: '80px 0' }}>
-        <div style={{ ...inner, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(320px,1fr))', gap: 56, alignItems: 'center' }}>
+      <section className="lv-section-compact" style={{ background: '#fff' }}>
+        <div className="lv-container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,320px),1fr))', gap: 56, alignItems: 'center' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             <div style={eyebrow}>What it is</div>
-            <h2 style={{ margin: 0, font: '700 40px/1.15 Poppins', color: '#0F2540', letterSpacing: '-0.01em' }}>
+            <h2 style={{ margin: 0, font: '700 clamp(26px,6.5vw,40px)/1.18 Poppins', color: '#0F2540', letterSpacing: '-0.01em' }}>
               A verified network, built one step at a time.
             </h2>
             <p style={{ margin: 0, font: '400 17px/1.7 Inter', color: '#44546A' }}>
@@ -171,18 +143,18 @@ export default function TalentNetworkPage() {
       </section>
 
       {/* ── WHO SHOULD REGISTER ─────────────────────────────────────────── */}
-      <section style={{ background: '#1D5FB8', padding: '80px 0' }}>
-        <div style={{ ...inner, display: 'flex', flexDirection: 'column', gap: 48 }}>
+      <section className="lv-section-compact" style={{ background: '#1D5FB8' }}>
+        <div className="lv-container" style={{ display: 'flex', flexDirection: 'column', gap: 48 }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div style={{ font: '600 13px Poppins', letterSpacing: '.14em', textTransform: 'uppercase', color: '#CFE3FF' }}>
               Who should register
             </div>
-            <h2 style={{ margin: 0, font: '700 40px/1.15 Poppins', color: '#fff', letterSpacing: '-0.01em' }}>
+            <h2 style={{ margin: 0, font: '700 clamp(26px,6.5vw,40px)/1.18 Poppins', color: '#fff', letterSpacing: '-0.01em' }}>
               Sales professionals and adjacent commercial talent.
             </h2>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 20 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,280px),1fr))', gap: 20 }}>
             {whoCards.map(({ border, circle, textColor, title, body }, i) => (
               <div key={title} style={{ background: '#fff', borderRadius: 16, padding: 28, borderTop: `4px solid ${border}`, display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <div style={{
@@ -205,16 +177,16 @@ export default function TalentNetworkPage() {
       </section>
 
       {/* ── HOW IT WORKS ────────────────────────────────────────────────── */}
-      <section id="how" style={{ background: '#fff', padding: '80px 0' }}>
-        <div style={{ ...inner, display: 'flex', flexDirection: 'column', gap: 48 }}>
+      <section id="how" className="lv-section-compact" style={{ background: '#fff' }}>
+        <div className="lv-container" style={{ display: 'flex', flexDirection: 'column', gap: 48 }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div style={eyebrow}>How it works</div>
-            <h2 style={{ margin: 0, font: '700 40px/1.15 Poppins', color: '#0F2540', letterSpacing: '-0.01em' }}>
+            <h2 style={{ margin: 0, font: '700 clamp(26px,6.5vw,40px)/1.18 Poppins', color: '#0F2540', letterSpacing: '-0.01em' }}>
               From application to verified.
             </h2>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 24 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,220px),1fr))', gap: 24 }}>
             {steps.map(({ n, title, body }) => (
               <div key={n} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <div style={{
@@ -237,8 +209,8 @@ export default function TalentNetworkPage() {
       </section>
 
       {/* ── PHOTO GALLERY ───────────────────────────────────────────────── */}
-      <section style={{ background: '#fff', padding: '0 0 80px' }}>
-        <div style={{ ...inner, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 20 }}>
+      <section className="lv-section-gallery-bottom" style={{ background: '#fff' }}>
+        <div className="lv-container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,260px),1fr))', gap: 20 }}>
           <Image
             src="/photos/tn_celebrate.jpg"
             alt="A professional celebrating good news at his desk"
@@ -261,13 +233,13 @@ export default function TalentNetworkPage() {
       </section>
 
       {/* ── SIX SHORT STEPS ─────────────────────────────────────────────── */}
-      <section style={{ background: '#0F2540', padding: '80px 0' }}>
-        <div style={{ ...inner, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(320px,1fr))', gap: 56, alignItems: 'start' }}>
+      <section className="lv-section-compact" style={{ background: '#0F2540' }}>
+        <div className="lv-container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,320px),1fr))', gap: 56, alignItems: 'start' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             <div style={{ font: '600 13px Poppins', letterSpacing: '.14em', textTransform: 'uppercase', color: '#8EC1FF' }}>
               What we ask for
             </div>
-            <h2 style={{ margin: 0, font: '700 40px/1.15 Poppins', color: '#fff', letterSpacing: '-0.01em' }}>
+            <h2 style={{ margin: 0, font: '700 clamp(26px,6.5vw,40px)/1.18 Poppins', color: '#fff', letterSpacing: '-0.01em' }}>
               Six short steps.
             </h2>
             <p style={{ margin: 0, font: '400 17px/1.7 Inter', color: '#CFE3FF' }}>
@@ -297,11 +269,11 @@ export default function TalentNetworkPage() {
       </section>
 
       {/* ── FAQ ─────────────────────────────────────────────────────────── */}
-      <section style={{ background: '#fff', padding: '80px 0' }}>
-        <div style={{ ...inner, display: 'flex', flexDirection: 'column', gap: 48 }}>
+      <section className="lv-section-compact" style={{ background: '#fff' }}>
+        <div className="lv-container" style={{ display: 'flex', flexDirection: 'column', gap: 48 }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div style={eyebrow}>Questions</div>
-            <h2 style={{ margin: 0, font: '700 40px/1.15 Poppins', color: '#0F2540', letterSpacing: '-0.01em' }}>
+            <h2 style={{ margin: 0, font: '700 clamp(26px,6.5vw,40px)/1.18 Poppins', color: '#0F2540', letterSpacing: '-0.01em' }}>
               Frequently asked questions
             </h2>
           </div>
@@ -325,9 +297,9 @@ export default function TalentNetworkPage() {
       </section>
 
       {/* ── BOTTOM CTA ──────────────────────────────────────────────────── */}
-      <section id="apply" style={{ background: '#1D5FB8', padding: '80px 0' }}>
-        <div style={{ ...inner, display: 'flex', flexDirection: 'column', gap: 24, alignItems: 'flex-start' }}>
-          <h2 style={{ margin: 0, font: '700 40px/1.1 Poppins', color: '#fff', letterSpacing: '-0.01em' }}>
+      <section id="apply" className="lv-section-compact" style={{ background: '#1D5FB8' }}>
+        <div className="lv-container" style={{ display: 'flex', flexDirection: 'column', gap: 24, alignItems: 'flex-start' }}>
+          <h2 style={{ margin: 0, font: '700 clamp(26px,6.5vw,40px)/1.18 Poppins', color: '#fff', letterSpacing: '-0.01em' }}>
             Ready to build your professional profile?
           </h2>
           <p style={{ margin: 0, font: '400 18px/1.6 Inter', color: '#E6F0FF' }}>
@@ -348,7 +320,7 @@ export default function TalentNetworkPage() {
 
       {/* ── FOOTER ──────────────────────────────────────────────────────── */}
       <footer style={{ background: '#0F2540', padding: '32px 0' }}>
-        <div style={{ ...inner, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
+        <div className="lv-container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
           <div style={{ font: '400 14px/1.6 Inter', color: '#B7CBE6' }}>
             LeadVerify (Pty) Ltd · Registration No: 2026/895558/07<br />
             Your outsourced sales intelligence partner.

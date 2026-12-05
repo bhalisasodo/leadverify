@@ -107,7 +107,7 @@ export default function AdminOverviewPage() {
       )}
 
       {/* Metric Cards Row */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: 14 }}>
         <div style={{ background: '#fff', border: '1px solid #D5E3F5', borderRadius: 14, padding: 18 }}>
           <div style={{ font: '400 13px Inter', color: '#44546A' }}>Total registrations</div>
           <div style={{ font: '700 32px Poppins', color: '#0F2540', marginTop: 4 }}>{metrics.totalRegistrations}</div>
@@ -131,7 +131,7 @@ export default function AdminOverviewPage() {
       </div>
 
       {/* Filter Toolbar */}
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: 12 }}>
+      <div className="lv-admin-filters">
         <input
           type="text"
           placeholder="Search reference, name or email..."

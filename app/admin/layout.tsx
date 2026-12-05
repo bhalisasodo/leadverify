@@ -78,9 +78,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '240px 1fr', minHeight: '100vh', fontFamily: 'Inter, sans-serif' }}>
+    <div className="lv-admin-shell" style={{ fontFamily: 'Inter, sans-serif' }}>
       {/* Dark Sidebar */}
-      <aside style={{ background: '#0F2540', padding: '24px 16px', display: 'flex', flexDirection: 'column', gap: 8, color: '#B7CBE6' }}>
+      <aside className="lv-admin-sidebar">
         <div style={{ padding: '0 8px 24px', display: 'flex', alignItems: 'center', gap: 10 }}>
           <LogoMark />
           <span style={{ font: '700 20px Poppins', color: '#fff' }}>LeadVerify</span>
@@ -135,7 +135,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </aside>
 
       {/* Main Content Area */}
-      <main style={{ background: '#EEF5FF', minHeight: '100vh', overflowY: 'auto' }}>
+      <main className="lv-admin-main">
         {children}
       </main>
     </div>
