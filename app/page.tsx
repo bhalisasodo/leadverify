@@ -270,7 +270,7 @@ export default function HomePage() {
                 objectPosition: '50% 20%',
               },
               {
-                name: 'Zinande Lunika',
+                name: 'Zenande Lunika',
                 role: 'Co-founder & Chief Revenue Officer (CRO)',
                 bio: 'Leads revenue strategy and commercial execution, driving sales performance, client acquisition, relationship development and revenue growth. Turns commercial opportunities into measurable business results.',
                 photo: '/photos/team/zinande_lunika.jpg',

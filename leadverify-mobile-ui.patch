@@ -1,0 +1,835 @@
+diff --git a/app/admin/applications/detail/page.tsx b/app/admin/applications/detail/page.tsx
+index 0465588..426f533 100644
+--- a/app/admin/applications/detail/page.tsx
++++ b/app/admin/applications/detail/page.tsx
+@@ -207,13 +207,13 @@ function ApplicationDetailContent() {
+         </div>
+       </div>
+ 
+-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 24, alignItems: 'start' }}>
++      <div className="lv-admin-detail-grid">
+         {/* Left Column: Submitted Application Details */}
+         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+           {/* Section 1: Contact & Personal */}
+           <div style={{ background: '#fff', border: '1px solid #D5E3F5', borderRadius: 12, padding: 24 }}>
+             <h2 style={{ margin: '0 0 16px', font: '600 16px Poppins', color: '#0F2540' }}>Contact & Personal Details</h2>
+-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, fontSize: 14 }}>
++            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 16, fontSize: 14 }}>
+               <div><strong style={{ color: '#718096' }}>Email:</strong> <div style={{ color: '#0F2540', marginTop: 2 }}>{applicant.email}</div></div>
+               <div><strong style={{ color: '#718096' }}>Phone:</strong> <div style={{ color: '#0F2540', marginTop: 2 }}>{applicant.phone || '—'}</div></div>
+               <div><strong style={{ color: '#718096' }}>Location:</strong> <div style={{ color: '#0F2540', marginTop: 2 }}>{applicant.city}, {applicant.province}</div></div>
+@@ -225,7 +225,7 @@ function ApplicationDetailContent() {
+           <div style={{ background: '#fff', border: '1px solid #D5E3F5', borderRadius: 12, padding: 24 }}>
+             <h2 style={{ margin: '0 0 16px', font: '600 16px Poppins', color: '#0F2540' }}>Professional Experience</h2>
+             <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontSize: 14 }}>
+-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
++              <div className="lv-admin-profile-grid">
+                 <div><strong style={{ color: '#718096' }}>Job Title:</strong> <div style={{ color: '#0F2540', marginTop: 2 }}>{profile?.jobTitle || '—'}</div></div>
+                 <div><strong style={{ color: '#718096' }}>Experience:</strong> <div style={{ color: '#0F2540', marginTop: 2 }}>{profile?.yearsExperience ? `${profile.yearsExperience} years` : '—'}</div></div>
+                 <div><strong style={{ color: '#718096' }}>Status:</strong> <div style={{ color: '#0F2540', marginTop: 2 }}>{profile?.employmentStatus || '—'}</div></div>
+@@ -300,7 +300,7 @@ function ApplicationDetailContent() {
+           {/* Section 4: Work Preferences */}
+           <div style={{ background: '#fff', border: '1px solid #D5E3F5', borderRadius: 12, padding: 24 }}>
+             <h2 style={{ margin: '0 0 16px', font: '600 16px Poppins', color: '#0F2540' }}>Work & Compensation Preferences</h2>
+-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, fontSize: 14 }}>
++            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 16, fontSize: 14 }}>
+               <div><strong style={{ color: '#718096' }}>Engagements:</strong> <div style={{ color: '#0F2540', marginTop: 2 }}>{preferences?.engagementTypes?.join(', ') || '—'}</div></div>
+               <div><strong style={{ color: '#718096' }}>Work Modes:</strong> <div style={{ color: '#0F2540', marginTop: 2 }}>{preferences?.workModes?.join(', ') || '—'}</div></div>
+               <div><strong style={{ color: '#718096' }}>Weekly Hours:</strong> <div style={{ color: '#0F2540', marginTop: 2 }}>{preferences?.weeklyAvailability || '—'}</div></div>
+diff --git a/app/admin/layout.tsx b/app/admin/layout.tsx
+index 4af3ba7..cc4dac2 100644
+--- a/app/admin/layout.tsx
++++ b/app/admin/layout.tsx
+@@ -78,9 +78,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
+   }
+ 
+   return (
+-    <div style={{ display: 'grid', gridTemplateColumns: '240px 1fr', minHeight: '100vh', fontFamily: 'Inter, sans-serif' }}>
++    <div className="lv-admin-shell" style={{ fontFamily: 'Inter, sans-serif' }}>
+       {/* Dark Sidebar */}
+-      <aside style={{ background: '#0F2540', padding: '24px 16px', display: 'flex', flexDirection: 'column', gap: 8, color: '#B7CBE6' }}>
++      <aside className="lv-admin-sidebar">
+         <div style={{ padding: '0 8px 24px', display: 'flex', alignItems: 'center', gap: 10 }}>
+           <LogoMark />
+           <span style={{ font: '700 20px Poppins', color: '#fff' }}>LeadVerify</span>
+@@ -135,7 +135,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
+       </aside>
+ 
+       {/* Main Content Area */}
+-      <main style={{ background: '#EEF5FF', minHeight: '100vh', overflowY: 'auto' }}>
++      <main className="lv-admin-main">
+         {children}
+       </main>
+     </div>
+diff --git a/app/admin/page.tsx b/app/admin/page.tsx
+index bcf8e92..5b7402c 100644
+--- a/app/admin/page.tsx
++++ b/app/admin/page.tsx
+@@ -107,7 +107,7 @@ export default function AdminOverviewPage() {
+       )}
+ 
+       {/* Metric Cards Row */}
+-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14 }}>
++      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: 14 }}>
+         <div style={{ background: '#fff', border: '1px solid #D5E3F5', borderRadius: 14, padding: 18 }}>
+           <div style={{ font: '400 13px Inter', color: '#44546A' }}>Total registrations</div>
+           <div style={{ font: '700 32px Poppins', color: '#0F2540', marginTop: 4 }}>{metrics.totalRegistrations}</div>
+@@ -131,7 +131,7 @@ export default function AdminOverviewPage() {
+       </div>
+ 
+       {/* Filter Toolbar */}
+-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: 12 }}>
++      <div className="lv-admin-filters">
+         <input
+           type="text"
+           placeholder="Search reference, name or email..."
+diff --git a/app/globals.css b/app/globals.css
+index 6a545d2..bd82fd5 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -377,3 +377,45 @@
+     grid-template-columns: 1fr;
+   }
+ }
++
++/* ── Mobile polish (added with page wiring) ──────────────────────────────── */
++.lv-section-gallery {
++  padding: 72px 0 0;
++}
++
++.lv-section-gallery-bottom {
++  padding: 0 0 80px;
++}
++
++img {
++  max-width: 100%;
++  height: auto;
++}
++
++h1,
++h2,
++h3 {
++  overflow-wrap: break-word;
++}
++
++/* Keep the floating hero card on-screen between tablet and desktop widths */
++@media (min-width: 901px) and (max-width: 1160px) {
++  .lv-hero-card-wrap {
++    left: 12px;
++  }
++}
++
++@media (max-width: 767px) {
++  .lv-section-gallery {
++    padding: 40px 0 0;
++  }
++
++  .lv-section-gallery-bottom {
++    padding: 0 0 48px;
++  }
++
++  /* Large tap targets for the wizard's primary controls */
++  .lv-apply-layout button {
++    min-height: 44px;
++  }
++}
+diff --git a/app/page.tsx b/app/page.tsx
+index 943b0fb..20f40e8 100644
+--- a/app/page.tsx
++++ b/app/page.tsx
+@@ -1,5 +1,5 @@
+ import Image from 'next/image';
+-import Link from 'next/link';
++import { SiteHeader } from '@/components/SiteHeader';
+ 
+ /* ─── SVG helpers ───────────────────────────────────────────────── */
+ function LogoMark({ stroke = '#5DA9FF', checkStroke = '#2B85E8' }: { stroke?: string; checkStroke?: string }) {
+@@ -37,40 +37,23 @@ export default function HomePage() {
+   return (
+     <>
+       {/* ── HEADER ──────────────────────────────────────────────── */}
+-      <header style={{ background: '#fff', borderBottom: '1px solid #E1ECFA' }}>
+-        <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 32px', boxSizing: 'border-box', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 76, gap: 16, flexWrap: 'wrap' }}>
+-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+-            <LogoMark />
+-            <span style={{ font: '700 24px/1 Poppins,sans-serif', letterSpacing: '-0.02em' }}>
+-              <span style={{ color: '#2B85E8' }}>Lead</span><span style={{ color: '#5DA9FF' }}>Verify</span>
+-            </span>
+-          </div>
+-          <nav style={{ display: 'flex', gap: 28, alignItems: 'center', flexWrap: 'wrap', font: '500 15px Inter' }}>
+-            <a href="#services" style={{ color: '#44546A', textDecoration: 'none' }}>Services</a>
+-            <a href="#process"  style={{ color: '#44546A', textDecoration: 'none' }}>How we work</a>
+-            <a href="#team"     style={{ color: '#44546A', textDecoration: 'none' }}>Team</a>
+-            <a href="#work"     style={{ color: '#44546A', textDecoration: 'none' }}>Our work</a>
+-            <Link href="/talent-network" style={{ color: '#44546A', textDecoration: 'none' }}>Talent Network</Link>
+-            <a href="#contact" style={btnPrimary}>Book a discovery call</a>
+-          </nav>
+-        </div>
+-      </header>
++      <SiteHeader variant="home" />
+ 
+       {/* ── HERO ────────────────────────────────────────────────── */}
+-      <section style={{ background: 'linear-gradient(180deg,#EEF5FF,#fff)', padding: '80px 0 88px' }}>
+-        <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 32px', boxSizing: 'border-box', width: '100%', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(340px,1fr))', gap: 56, alignItems: 'center' }}>
++      <section className="lv-section-hero" style={{ background: 'linear-gradient(180deg,#EEF5FF,#fff)' }}>
++        <div className="lv-container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,340px),1fr))', gap: 56, alignItems: 'center' }}>
+           {/* Left col */}
+           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+             <div style={{ font: '600 13px Poppins', letterSpacing: '.14em', color: '#1D5FB8', textTransform: 'uppercase' }}>
+               B2B sales intelligence · South Africa
+             </div>
+-            <h1 style={{ margin: 0, font: '700 56px/1.08 Poppins', color: '#0F2540', letterSpacing: '-0.02em' }}>
++            <h1 style={{ margin: 0, font: '700 clamp(32px,8.5vw,56px)/1.1 Poppins', color: '#0F2540', letterSpacing: '-0.02em' }}>
+               Real sales conversations, <span style={{ color: '#2B85E8' }}>verified</span> from the first call.
+             </h1>
+             <p style={{ margin: 0, font: '400 19px/1.6 Inter', color: '#44546A', maxWidth: 540 }}>
+               We find the right prospects, reach the decision-makers who matter and book the meetings, so you can focus on delivery.
+             </p>
+-            <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
++            <div className="lv-btn-row">
+               <a href="#contact" style={btnPrimary}>Book a discovery call</a>
+               <a href="#process" style={btnOutline}>See how we work</a>
+             </div>
+@@ -80,7 +63,7 @@ export default function HomePage() {
+           </div>
+ 
+           {/* Right col — hero photo + glassmorphic card */}
+-          <div style={{ position: 'relative', paddingBottom: 40 }}>
++          <div className="lv-hero-photo-wrap">
+             <Image
+               src="/photos/hero.jpg"
+               alt="A LeadVerify team member on a phone call in a bright Durban office"
+@@ -89,7 +72,7 @@ export default function HomePage() {
+               style={{ display: 'block', width: '100%', aspectRatio: '4/5', objectFit: 'cover', objectPosition: '62% 50%', borderRadius: 20 }}
+             />
+             {/* Glassmorphic card */}
+-            <div style={{ position: 'absolute', left: -56, bottom: 0, width: 'min(84%,340px)' }}>
++            <div className="lv-hero-card-wrap">
+               <div style={{ background: 'rgba(255,255,255,.62)', WebkitBackdropFilter: 'blur(14px)', backdropFilter: 'blur(14px)', border: '1px solid rgba(255,255,255,.7)', borderRadius: 20, padding: 28, boxShadow: '0 20px 50px rgba(15,37,64,.18)', display: 'flex', flexDirection: 'column', gap: 14 }}>
+                 <div style={{ font: '600 13px Poppins', letterSpacing: '.1em', color: '#44546A' }}>FROM LIST TO MEETING</div>
+                 {[
+@@ -114,7 +97,7 @@ export default function HomePage() {
+ 
+       {/* ── SOCIAL PROOF BAR ────────────────────────────────────── */}
+       <div style={{ background: '#fff', borderBottom: '1px solid #E1ECFA', padding: '32px 0' }}>
+-        <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 32px', boxSizing: 'border-box', width: '100%', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', gap: 24 }}>
++        <div className="lv-container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,200px),1fr))', gap: 24 }}>
+           {[
+             { stat: 'June 2026',    label: 'Operating since' },
+             { stat: 'B2B only',     label: 'One niche at a time' },
+@@ -130,9 +113,9 @@ export default function HomePage() {
+       </div>
+ 
+       {/* ── STORY ───────────────────────────────────────────────── */}
+-      <section id="story" style={{ background: '#fff', padding: '88px 0' }}>
+-        <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 32px', boxSizing: 'border-box', width: '100%' }}>
+-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(320px,1fr))', gap: 56, alignItems: 'center' }}>
++      <section id="story" className="lv-section" style={{ background: '#fff' }}>
++        <div className="lv-container">
++          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,320px),1fr))', gap: 56, alignItems: 'center' }}>
+             <div>
+               <Image
+                 src="/photos/story.jpg"
+@@ -144,7 +127,7 @@ export default function HomePage() {
+             </div>
+             <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+               <div style={{ font: '600 13px Poppins', letterSpacing: '.14em', color: '#1D5FB8', textTransform: 'uppercase' }}>Why it works</div>
+-              <h2 style={{ margin: '10px 0 0', font: '700 40px/1.15 Poppins', color: '#0F2540', letterSpacing: '-0.01em', maxWidth: 720 }}>Selling is a human job.</h2>
++              <h2 style={{ margin: '10px 0 0', font: '700 clamp(26px,6.5vw,40px)/1.18 Poppins', color: '#0F2540', letterSpacing: '-0.01em', maxWidth: 720 }}>Selling is a human job.</h2>
+               <p style={{ margin: 0, font: '400 18px/1.7 Inter', color: '#44546A' }}>
+                 Owners end up answering enquiries at night and chasing leads between jobs. We take that on, researching, reaching out and following up the way a good salesperson would, so you walk into every meeting with someone who already knows why they are talking to you.
+               </p>
+@@ -154,11 +137,11 @@ export default function HomePage() {
+       </section>
+ 
+       {/* ── SERVICES ────────────────────────────────────────────── */}
+-      <section id="services" style={{ background: '#fff', padding: '88px 0' }}>
+-        <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 32px', boxSizing: 'border-box', width: '100%' }}>
++      <section id="services" className="lv-section" style={{ background: '#fff' }}>
++        <div className="lv-container">
+           <div style={{ font: '600 13px Poppins', letterSpacing: '.14em', color: '#1D5FB8', textTransform: 'uppercase' }}>What we do</div>
+-          <h2 style={{ margin: '10px 0 0', font: '700 40px/1.15 Poppins', color: '#0F2540', letterSpacing: '-0.01em', maxWidth: 720 }}>Five services. Use them alone or together.</h2>
+-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 20, marginTop: 40 }}>
++          <h2 style={{ margin: '10px 0 0', font: '700 clamp(26px,6.5vw,40px)/1.18 Poppins', color: '#0F2540', letterSpacing: '-0.01em', maxWidth: 720 }}>Five services. Use them alone or together.</h2>
++          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,300px),1fr))', gap: 20, marginTop: 40 }}>
+             {[
+               { n: '01', title: 'Prospect list building',  body: 'Targeted lists of businesses that match your ideal customer, so your team stops guessing who to call.' },
+               { n: '02', title: 'Decision-maker research', body: 'We find the person who can actually say yes, and confirm their contact details.' },
+@@ -182,11 +165,11 @@ export default function HomePage() {
+       </section>
+ 
+       {/* ── PROCESS ─────────────────────────────────────────────── */}
+-      <section id="process" style={{ background: '#EEF5FF', padding: '88px 0' }}>
+-        <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 32px', boxSizing: 'border-box', width: '100%' }}>
++      <section id="process" className="lv-section" style={{ background: '#EEF5FF' }}>
++        <div className="lv-container">
+           <div style={{ font: '600 13px Poppins', letterSpacing: '.14em', color: '#1D5FB8', textTransform: 'uppercase' }}>How we work</div>
+-          <h2 style={{ margin: '10px 0 0', font: '700 40px/1.15 Poppins', color: '#0F2540', letterSpacing: '-0.01em', maxWidth: 720 }}>A simple process, so you always know what comes next.</h2>
+-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))', gap: 16, marginTop: 40 }}>
++          <h2 style={{ margin: '10px 0 0', font: '700 clamp(26px,6.5vw,40px)/1.18 Poppins', color: '#0F2540', letterSpacing: '-0.01em', maxWidth: 720 }}>A simple process, so you always know what comes next.</h2>
++          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,190px),1fr))', gap: 16, marginTop: 40 }}>
+             {[
+               { n: '1', title: 'Discovery call',      body: 'We learn about your business, offer and ideal customers.' },
+               { n: '2', title: 'Scope and targets',   body: 'We agree what we will do, who we target and what a good result looks like.' },
+@@ -205,11 +188,11 @@ export default function HomePage() {
+       </section>
+ 
+       {/* ── WAYS TO WORK ────────────────────────────────────────── */}
+-      <section id="ways" style={{ background: '#fff', padding: '88px 0' }}>
+-        <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 32px', boxSizing: 'border-box', width: '100%' }}>
++      <section id="ways" className="lv-section" style={{ background: '#fff' }}>
++        <div className="lv-container">
+           <div style={{ font: '600 13px Poppins', letterSpacing: '.14em', color: '#1D5FB8', textTransform: 'uppercase' }}>Ways to work with us</div>
+-          <h2 style={{ margin: '10px 0 0', font: '700 40px/1.15 Poppins', color: '#0F2540', letterSpacing: '-0.01em', maxWidth: 720 }}>Three starting points. Mix and match.</h2>
+-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 20, marginTop: 40 }}>
++          <h2 style={{ margin: '10px 0 0', font: '700 clamp(26px,6.5vw,40px)/1.18 Poppins', color: '#0F2540', letterSpacing: '-0.01em', maxWidth: 720 }}>Three starting points. Mix and match.</h2>
++          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,300px),1fr))', gap: 20, marginTop: 40 }}>
+             {/* RESEARCH */}
+             <div style={{ background: '#fff', border: '1px solid #D5E3F5', borderRadius: 16, padding: 28, display: 'flex', flexDirection: 'column', gap: 10, font: '400 15px/1.6 Inter' }}>
+               <div style={{ font: '600 13px Poppins', letterSpacing: '.1em', color: '#1D5FB8' }}>RESEARCH</div>
+@@ -251,11 +234,11 @@ export default function HomePage() {
+       </section>
+ 
+       {/* ── RESPECTFUL BY DESIGN ────────────────────────────────── */}
+-      <section style={{ background: '#0F2540', padding: '80px 0' }}>
+-        <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 32px', boxSizing: 'border-box', width: '100%', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(320px,1fr))', gap: 48, alignItems: 'center' }}>
++      <section className="lv-section-compact" style={{ background: '#0F2540' }}>
++        <div className="lv-container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,320px),1fr))', gap: 48, alignItems: 'center' }}>
+           <div>
+             <div style={{ font: '600 13px Poppins', letterSpacing: '.14em', color: '#8EC1FF', textTransform: 'uppercase' }}>How we approach outreach</div>
+-            <h2 style={{ margin: '10px 0 0', font: '700 40px/1.15 Poppins', color: '#fff', letterSpacing: '-0.01em', maxWidth: 720 }}>Respectful by design.</h2>
++            <h2 style={{ margin: '10px 0 0', font: '700 clamp(26px,6.5vw,40px)/1.18 Poppins', color: '#fff', letterSpacing: '-0.01em', maxWidth: 720 }}>Respectful by design.</h2>
+           </div>
+           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+             {[
+@@ -273,11 +256,11 @@ export default function HomePage() {
+       </section>
+ 
+       {/* ── TEAM ────────────────────────────────────────────────── */}
+-      <section id="team" style={{ background: '#fff', padding: '88px 0' }}>
+-        <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 32px', boxSizing: 'border-box', width: '100%' }}>
++      <section id="team" className="lv-section" style={{ background: '#fff' }}>
++        <div className="lv-container">
+           <div style={{ font: '600 13px Poppins', letterSpacing: '.14em', color: '#1D5FB8', textTransform: 'uppercase' }}>The people</div>
+-          <h2 style={{ margin: '10px 0 0', font: '700 40px/1.15 Poppins', color: '#0F2540', letterSpacing: '-0.01em', maxWidth: 720 }}>We have done the work ourselves.</h2>
+-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 20, marginTop: 40 }}>
++          <h2 style={{ margin: '10px 0 0', font: '700 clamp(26px,6.5vw,40px)/1.18 Poppins', color: '#0F2540', letterSpacing: '-0.01em', maxWidth: 720 }}>We have done the work ourselves.</h2>
++          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,300px),1fr))', gap: 20, marginTop: 40 }}>
+             {[
+               {
+                 name: 'Mabotse Kekana',
+@@ -321,11 +304,11 @@ export default function HomePage() {
+       </section>
+ 
+       {/* ── OUR WORK ────────────────────────────────────────────── */}
+-      <section id="work" style={{ background: '#EEF5FF', padding: '88px 0' }}>
+-        <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 32px', boxSizing: 'border-box', width: '100%' }}>
++      <section id="work" className="lv-section" style={{ background: '#EEF5FF' }}>
++        <div className="lv-container">
+           <div style={{ font: '600 13px Poppins', letterSpacing: '.14em', color: '#1D5FB8', textTransform: 'uppercase' }}>Our work</div>
+-          <h2 style={{ margin: '10px 0 0', font: '700 40px/1.15 Poppins', color: '#0F2540', letterSpacing: '-0.01em', maxWidth: 720 }}>Four early clients since June 2026.</h2>
+-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(250px,1fr))', gap: 16, marginTop: 40 }}>
++          <h2 style={{ margin: '10px 0 0', font: '700 clamp(26px,6.5vw,40px)/1.18 Poppins', color: '#0F2540', letterSpacing: '-0.01em', maxWidth: 720 }}>Four early clients since June 2026.</h2>
++          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,250px),1fr))', gap: 16, marginTop: 40 }}>
+             {[
+               { tag: 'DECISION-MAKER RESEARCH AND VERIFIED CONTACT DATA', client: 'TaskFlow Solutions',   body: 'Identified the right decision-makers at target companies and delivered verified contacts ready for outreach.' },
+               { tag: 'OUTBOUND LEAD GENERATION FOR WEB DESIGN',           client: 'RoyinTech Designs',    body: "Found businesses likely to need a better website and started conversations on the client's behalf." },
+@@ -343,8 +326,8 @@ export default function HomePage() {
+       </section>
+ 
+       {/* ── PHOTO GALLERY ───────────────────────────────────────── */}
+-      <section style={{ background: '#fff', padding: '72px 0 0' }}>
+-        <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 32px', boxSizing: 'border-box', width: '100%', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 20 }}>
++      <section className="lv-section-gallery" style={{ background: '#fff' }}>
++        <div className="lv-container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,260px),1fr))', gap: 20 }}>
+           <Image src="/photos/research.jpg"  alt="Researching prospects at a laptop in a shared office"      width={360} height={270} style={{ display: 'block', width: '100%', aspectRatio: '4/3', objectFit: 'cover', objectPosition: '60% 50%', borderRadius: 20 }} />
+           <Image src="/photos/call.jpg"      alt="Smiling on a headset call while taking notes"              width={360} height={270} style={{ display: 'block', width: '100%', aspectRatio: '4/3', objectFit: 'cover', objectPosition: '55% 50%', borderRadius: 20 }} />
+           <Image src="/photos/handshake.jpg" alt="A handshake between two business owners after a meeting"  width={360} height={270} style={{ display: 'block', width: '100%', aspectRatio: '4/3', objectFit: 'cover', objectPosition: '50% 50%', borderRadius: 20 }} />
+@@ -352,11 +335,11 @@ export default function HomePage() {
+       </section>
+ 
+       {/* ── CONTACT CTA ─────────────────────────────────────────── */}
+-      <section id="contact" style={{ background: '#1D5FB8', padding: '88px 0' }}>
+-        <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 32px', boxSizing: 'border-box', width: '100%', display: 'flex', flexDirection: 'column', gap: 20, alignItems: 'flex-start' }}>
+-          <h2 style={{ margin: 0, font: '700 44px/1.1 Poppins', color: '#fff', maxWidth: 720, letterSpacing: '-0.01em' }}>Tell us who you want more of as customers.</h2>
++      <section id="contact" className="lv-section" style={{ background: '#1D5FB8' }}>
++        <div className="lv-container" style={{ display: 'flex', flexDirection: 'column', gap: 20, alignItems: 'flex-start' }}>
++          <h2 style={{ margin: 0, font: '700 clamp(28px,7vw,44px)/1.15 Poppins', color: '#fff', maxWidth: 720, letterSpacing: '-0.01em' }}>Tell us who you want more of as customers.</h2>
+           <p style={{ margin: 0, font: '400 18px/1.6 Inter', color: '#E6F0FF', maxWidth: 640 }}>We will suggest what we can do and how to start, often with a 30 to 60 day pilot.</p>
+-          <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
++          <div className="lv-btn-row">
+             <a href="mailto:info@leadverify.co.za" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 52, padding: '0 28px', borderRadius: 12, font: '600 16px Poppins', textDecoration: 'none', background: '#fff', color: '#1D5FB8' }}>Email info@leadverify.co.za</a>
+             <a href="tel:+27734166079"             style={{ display: 'inline-flex', alignItems: 'center', minHeight: 52, padding: '0 28px', borderRadius: 12, font: '600 16px Poppins', textDecoration: 'none', border: '2px solid #fff', color: '#fff' }}>Call +27 73 416 6079</a>
+           </div>
+@@ -366,7 +349,7 @@ export default function HomePage() {
+ 
+       {/* ── FOOTER ──────────────────────────────────────────────── */}
+       <footer style={{ background: '#0F2540', padding: '40px 0' }}>
+-        <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 32px', boxSizing: 'border-box', width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
++        <div className="lv-container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
+           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+             <LogoMark stroke="#fff" checkStroke="#CFE3FF" />
+             <span style={{ font: '700 24px/1 Poppins,sans-serif', letterSpacing: '-0.02em' }}>
+diff --git a/app/talent-network/apply/confirmation/page.tsx b/app/talent-network/apply/confirmation/page.tsx
+index 4ac2b2a..cc00161 100644
+--- a/app/talent-network/apply/confirmation/page.tsx
++++ b/app/talent-network/apply/confirmation/page.tsx
+@@ -27,7 +27,7 @@ function ConfirmationContent() {
+   const token = searchParams.get('token') || '';
+ 
+   return (
+-    <div style={{ maxWidth: 680, margin: '0 auto', padding: '0 24px', boxSizing: 'border-box', width: '100%' }}>
++    <div className="lv-narrow-container">
+       <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
+         {/* Check icon + heading */}
+         <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'flex-start' }}>
+@@ -40,23 +40,23 @@ function ConfirmationContent() {
+               <path d="M9 16.5L14 21.5L23 11" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+             </svg>
+           </div>
+-          <h1 style={{ margin: 0, font: '700 36px/1.15 Poppins', color: '#0F2540' }}>Application received</h1>
++          <h1 style={{ margin: 0, font: '700 clamp(26px,7vw,36px)/1.15 Poppins', color: '#0F2540' }}>Application received</h1>
+           <p style={{ margin: 0, font: '400 16px/1.6 Inter', color: '#44546A' }}>
+             Thank you for registering. We have sent a confirmation email to your address. Please keep your reference number to check your status or manage your registration.
+           </p>
+         </div>
+ 
+         {/* Reference box */}
+-        <div style={{ background: '#EEF5FF', border: '1px solid #D5E3F5', borderRadius: 14, padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 6 }}>
++        <div style={{ background: '#EEF5FF', border: '1px solid #D5E3F5', borderRadius: 14, padding: '20px 20px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+           <div style={{ font: '600 11px Poppins', letterSpacing: '.12em', textTransform: 'uppercase', color: '#1D5FB8' }}>Your Reference Number</div>
+-          <div style={{ font: '700 32px/1 Poppins', color: '#0F2540' }}>{reference}</div>
++          <div style={{ font: '700 clamp(22px,7vw,32px)/1.1 Poppins', overflowWrap: 'anywhere', color: '#0F2540' }}>{reference}</div>
+           <div style={{ font: '400 13px Inter', color: '#44546A', marginTop: 4 }}>
+             Quote this reference whenever contacting LeadVerify support.
+           </div>
+         </div>
+ 
+         {/* Status Tracker */}
+-        <div style={{ background: '#fff', border: '1px solid #D5E3F5', borderRadius: 14, padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 18 }}>
++        <div style={{ background: '#fff', border: '1px solid #D5E3F5', borderRadius: 14, padding: '20px 20px', display: 'flex', flexDirection: 'column', gap: 18 }}>
+           <div style={{ font: '600 15px Poppins', color: '#0F2540' }}>Verification Workflow Progress</div>
+           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+             {STATUS_STEPS.map(({ label, active, desc }, i) => (
+@@ -113,7 +113,7 @@ function ConfirmationContent() {
+ export default function ConfirmationPage() {
+   return (
+     <>
+-      <div style={{ background: '#fff', borderBottom: '1px solid #E1ECFA', padding: '0 48px', display: 'flex', alignItems: 'center', minHeight: 64 }}>
++      <div className="lv-apply-header">
+         <Link href="/talent-network" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
+           <LogoMark />
+           <span style={{ font: '700 22px/1 Poppins,sans-serif', letterSpacing: '-0.02em' }}>
+@@ -122,7 +122,7 @@ export default function ConfirmationPage() {
+         </Link>
+       </div>
+ 
+-      <main style={{ padding: '60px 0 90px', background: '#fff' }}>
++      <main className="lv-narrow-main" style={{ background: '#fff' }}>
+         <Suspense fallback={<div style={{ textAlign: 'center', padding: 40, font: '500 15px Inter' }}>Loading confirmation...</div>}>
+           <ConfirmationContent />
+         </Suspense>
+diff --git a/app/talent-network/apply/page.tsx b/app/talent-network/apply/page.tsx
+index 399cf76..0852321 100644
+--- a/app/talent-network/apply/page.tsx
++++ b/app/talent-network/apply/page.tsx
+@@ -31,11 +31,10 @@ function LogoMark({ stroke = '#5DA9FF', checkStroke = '#2B85E8' }: { stroke?: st
+ const labelStyle: React.CSSProperties = { font: '500 14px Inter', color: '#44546A', marginBottom: 6, display: 'block' };
+ const inputStyle: React.CSSProperties = {
+   width: '100%', boxSizing: 'border-box', padding: '10px 14px',
+-  border: '1px solid #9DB4D0', borderRadius: 8, font: '400 15px Inter',
++  border: '1px solid #9DB4D0', borderRadius: 8, font: '400 16px Inter', minHeight: 46,
+   color: '#0F2540', outline: 'none',
+ };
+ const errorText: React.CSSProperties = { color: '#E53E3E', fontSize: 13, marginTop: 4, fontFamily: 'Inter' };
+-const fieldRow: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 20 };
+ const fieldGroup: React.CSSProperties = { display: 'flex', flexDirection: 'column' };
+ 
+ const STEP_LABELS = ['Personal', 'Professional', 'Expertise', 'Preferences', 'Documents', 'Consent'];
+@@ -254,14 +253,14 @@ export default function TalentApplyPage() {
+   return (
+     <div style={{ background: '#fff', minHeight: '100vh', fontFamily: 'Inter, sans-serif' }}>
+       {/* Top bar */}
+-      <header style={{ background: '#fff', borderBottom: '1px solid #E1ECFA', padding: '0 48px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 64 }}>
++      <header className="lv-apply-header">
+         <Link href="/talent-network" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
+           <LogoMark />
+           <span style={{ font: '700 22px/1 Poppins,sans-serif', letterSpacing: '-0.02em' }}>
+             <span style={{ color: '#2B85E8' }}>Lead</span><span style={{ color: '#5DA9FF' }}>Verify</span>
+           </span>
+         </Link>
+-        <div style={{ font: '500 13px Inter', color: '#44546A' }}>Talent Network Registration</div>
++        <div className="lv-apply-header-subtitle" style={{ font: '500 13px Inter', color: '#44546A' }}>Talent Network Registration</div>
+       </header>
+ 
+       {draftNotice && (
+@@ -271,9 +270,20 @@ export default function TalentApplyPage() {
+       )}
+ 
+       {/* Main Container */}
+-      <div style={{ maxWidth: 1120, margin: '0 auto', padding: '40px 32px', display: 'grid', gridTemplateColumns: '240px 1fr', gap: 48, boxSizing: 'border-box' }}>
++      <div className="lv-apply-layout">
++        {/* Mobile step indicator */}
++        <div className="lv-mobile-stepper" aria-label={`Step ${step} of ${STEP_LABELS.length}`}>
++          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
++            <span style={{ font: '600 14px Poppins', color: '#0F2540' }}>{STEP_LABELS[step - 1]}</span>
++            <span style={{ font: '500 12px Inter', color: '#44546A' }}>Step {step} of {STEP_LABELS.length}</span>
++          </div>
++          <div style={{ height: 6, borderRadius: 3, background: '#EEF5FF', overflow: 'hidden' }}>
++            <div style={{ width: `${(step / STEP_LABELS.length) * 100}%`, height: '100%', background: '#1D5FB8', transition: 'width .2s' }} />
++          </div>
++        </div>
++
+         {/* Step indicator sidebar */}
+-        <aside>
++        <aside className="lv-apply-sidebar">
+           <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+             {STEP_LABELS.map((lbl, i) => {
+               const n = i + 1;
+@@ -298,7 +308,7 @@ export default function TalentApplyPage() {
+         </aside>
+ 
+         {/* Form Wizard Area */}
+-        <main>
++        <main style={{ minWidth: 0 }}>
+           <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
+             {/* Accessible anti-spam honeypot field */}
+             <div style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }} aria-hidden="true">
+@@ -327,7 +337,7 @@ export default function TalentApplyPage() {
+                   <p style={{ margin: '8px 0 0', font: '400 15px Inter', color: '#44546A' }}>We use these details to contact you about your application.</p>
+                 </div>
+ 
+-                <div style={fieldRow}>
++                <div className="lv-field-row">
+                   <div style={fieldGroup}>
+                     <label style={labelStyle}>First name *</label>
+                     <input style={inputStyle} {...register('personal.firstName')} placeholder="e.g. Sipho" />
+@@ -340,7 +350,7 @@ export default function TalentApplyPage() {
+                   </div>
+                 </div>
+ 
+-                <div style={fieldRow}>
++                <div className="lv-field-row">
+                   <div style={fieldGroup}>
+                     <label style={labelStyle}>Email address *</label>
+                     <input style={inputStyle} type="email" {...register('personal.email')} placeholder="sipho@example.co.za" />
+@@ -353,7 +363,7 @@ export default function TalentApplyPage() {
+                   </div>
+                 </div>
+ 
+-                <div style={fieldRow}>
++                <div className="lv-field-row">
+                   <div style={fieldGroup}>
+                     <label style={labelStyle}>City *</label>
+                     <input style={inputStyle} {...register('personal.city')} placeholder="e.g. Johannesburg" />
+@@ -379,7 +389,7 @@ export default function TalentApplyPage() {
+                   <p style={{ margin: '8px 0 0', font: '400 15px Inter', color: '#44546A' }}>Tell us about your sales and commercial experience.</p>
+                 </div>
+ 
+-                <div style={fieldRow}>
++                <div className="lv-field-row">
+                   <div style={fieldGroup}>
+                     <label style={labelStyle}>Current or recent job title *</label>
+                     <input style={inputStyle} {...register('professional.jobTitle')} placeholder="e.g. B2B Account Executive" />
+@@ -393,7 +403,7 @@ export default function TalentApplyPage() {
+                   </div>
+                 </div>
+ 
+-                <div style={fieldRow}>
++                <div className="lv-field-row">
+                   <div style={fieldGroup}>
+                     <label style={labelStyle}>Years of sales / commercial experience *</label>
+                     <select style={inputStyle} {...register('professional.yearsExperience')}>
+@@ -411,7 +421,7 @@ export default function TalentApplyPage() {
+                   <textarea style={{ ...inputStyle, minHeight: 90 }} {...register('professional.biography')} placeholder="Summarise your key achievements and commercial strengths..." />
+                 </div>
+ 
+-                <div style={fieldRow}>
++                <div className="lv-field-row">
+                   <div style={fieldGroup}>
+                     <label style={labelStyle}>LinkedIn profile URL (optional)</label>
+                     <input style={inputStyle} {...register('professional.linkedinUrl')} placeholder="https://linkedin.com/in/username" />
+@@ -635,7 +645,7 @@ export default function TalentApplyPage() {
+                   {errors.preferences?.workModes && <span style={errorText}>{errors.preferences.workModes.message}</span>}
+                 </div>
+ 
+-                <div style={fieldRow}>
++                <div className="lv-field-row">
+                   <div style={fieldGroup}>
+                     <label style={labelStyle}>Weekly availability *</label>
+                     <select style={inputStyle} {...register('preferences.weeklyAvailability')}>
+@@ -648,7 +658,7 @@ export default function TalentApplyPage() {
+                   </div>
+                 </div>
+ 
+-                <div style={fieldRow}>
++                <div className="lv-field-row">
+                   <div style={fieldGroup}>
+                     <label style={labelStyle}>Preferred compensation structure *</label>
+                     <select style={inputStyle} {...register('preferences.compensationStructure')}>
+@@ -774,7 +784,7 @@ export default function TalentApplyPage() {
+                   <strong>Important Notice:</strong> Registration is 100% free and does not guarantee employment, client placement, contracts or earnings. You may update or withdraw your registration at any time.
+                 </div>
+ 
+-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
++                <div className="lv-form-footer-actions" style={{ justifyContent: 'space-between' }}>
+                   <button type="button" onClick={handlePrevStep} style={{ minHeight: 48, padding: '0 24px', borderRadius: 10, border: '1.5px solid #1D5FB8', background: '#fff', color: '#1D5FB8', font: '600 15px Poppins', cursor: 'pointer' }}>
+                     Back
+                   </button>
+@@ -796,9 +806,9 @@ export default function TalentApplyPage() {
+ 
+             {/* Bottom Nav for Steps 1–5 */}
+             {step < 6 && (
+-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 16, borderTop: '1px solid #D5E3F5' }}>
++              <div className="lv-form-footer">
+                 <span style={{ font: '400 13px Inter', color: '#44546A' }}>Your progress is automatically saved.</span>
+-                <div style={{ display: 'flex', gap: 12 }}>
++                <div className="lv-form-footer-actions">
+                   {step > 1 && (
+                     <button type="button" onClick={handlePrevStep} style={{ minHeight: 44, padding: '0 20px', borderRadius: 10, border: '1.5px solid #1D5FB8', background: '#fff', color: '#1D5FB8', font: '600 14px Poppins', cursor: 'pointer' }}>
+                       Back
+diff --git a/app/talent-network/page.tsx b/app/talent-network/page.tsx
+index 154864e..c16c52d 100644
+--- a/app/talent-network/page.tsx
++++ b/app/talent-network/page.tsx
+@@ -1,19 +1,9 @@
+ import Image from 'next/image';
+ import Link from 'next/link';
++import { SiteHeader } from '@/components/SiteHeader';
+ 
+ /* ─── SVG helpers ────────────────────────────────────────────────────────── */
+-function LogoMark({ stroke = '#5DA9FF', checkStroke = '#2B85E8' }: { stroke?: string; checkStroke?: string }) {
+-  return (
+-    <svg width="38" height="38" viewBox="0 0 100 100" aria-hidden="true">
+-      <circle cx="45" cy="42" r="30" fill="none" stroke={stroke} strokeWidth="12" />
+-      <path d="M67 64L88 85" stroke={stroke} strokeWidth="12" strokeLinecap="round" />
+-      <path d="M31 42L41 52L58 31" fill="none" stroke={checkStroke} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+-    </svg>
+-  );
+-}
+-
+ export default function TalentNetworkPage() {
+-  const inner = { maxWidth: 1120, margin: '0 auto', padding: '0 32px', boxSizing: 'border-box' as const, width: '100%' };
+   const btnPrimary: React.CSSProperties = {
+     display: 'inline-flex', alignItems: 'center', minHeight: 52,
+     padding: '0 28px', borderRadius: 12, font: '600 16px Poppins',
+@@ -91,41 +81,23 @@ export default function TalentNetworkPage() {
+   return (
+     <>
+       {/* ── HEADER ──────────────────────────────────────────────────────── */}
+-      <header style={{ background: '#fff', borderBottom: '1px solid #E1ECFA' }}>
+-        <div style={{ ...inner, display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 76, gap: 16, flexWrap: 'wrap' }}>
+-          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
+-            <LogoMark />
+-            <span style={{ font: '700 24px/1 Poppins,sans-serif', letterSpacing: '-0.02em' }}>
+-              <span style={{ color: '#2B85E8' }}>Lead</span><span style={{ color: '#5DA9FF' }}>Verify</span>
+-            </span>
+-          </Link>
+-          <nav style={{ display: 'flex', gap: 28, alignItems: 'center', flexWrap: 'wrap', font: '500 15px Inter' }}>
+-            <Link href="/"          style={{ color: '#44546A', textDecoration: 'none' }}>Home</Link>
+-            <Link href="/#services" style={{ color: '#44546A', textDecoration: 'none' }}>Services</Link>
+-            <Link href="/#process"  style={{ color: '#44546A', textDecoration: 'none' }}>How We Work</Link>
+-            <Link href="/#team"     style={{ color: '#44546A', textDecoration: 'none' }}>Team</Link>
+-            <Link href="/#work"     style={{ color: '#44546A', textDecoration: 'none' }}>Our Work</Link>
+-            <Link href="/talent-network" style={{ color: '#1D5FB8', textDecoration: 'none', fontWeight: 600 }}>Talent Network</Link>
+-            <Link href="/#contact"  style={btnOutline}>Book a Discovery Call</Link>
+-          </nav>
+-        </div>
+-      </header>
++      <SiteHeader variant="talent" />
+ 
+       {/* ── HERO ────────────────────────────────────────────────────────── */}
+-      <section style={{ background: 'linear-gradient(180deg,#EEF5FF,#fff)', padding: '80px 0' }}>
+-        <div style={{ ...inner, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(340px,1fr))', gap: 56, alignItems: 'center' }}>
++      <section className="lv-section-compact" style={{ background: 'linear-gradient(180deg,#EEF5FF,#fff)' }}>
++        <div className="lv-container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,340px),1fr))', gap: 56, alignItems: 'center' }}>
+           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+             <div style={{ font: '600 13px Poppins', letterSpacing: '.14em', color: '#1D5FB8', textTransform: 'uppercase' }}>
+               LeadVerify Talent Network · South Africa
+             </div>
+-            <h1 style={{ margin: 0, font: '700 52px/1.1 Poppins', color: '#0F2540', letterSpacing: '-0.02em' }}>
++            <h1 style={{ margin: 0, font: '700 clamp(32px,8.5vw,52px)/1.1 Poppins', color: '#0F2540', letterSpacing: '-0.02em' }}>
+               Your skills deserve better{' '}
+               <span style={{ color: '#2B85E8' }}>opportunities</span>.
+             </h1>
+             <p style={{ margin: 0, font: '400 19px/1.6 Inter', color: '#44546A', maxWidth: 640 }}>
+               Join a growing network of sales professionals and commercial talent. Build your professional profile, showcase your expertise and position yourself for future business opportunities.
+             </p>
+-            <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
++            <div className="lv-btn-row">
+               <a href="#apply" style={btnPrimary}>Register for free</a>
+               <a href="#how"   style={btnOutline}>How it works</a>
+             </div>
+@@ -147,11 +119,11 @@ export default function TalentNetworkPage() {
+       </section>
+ 
+       {/* ── WHAT IT IS ──────────────────────────────────────────────────── */}
+-      <section style={{ background: '#fff', padding: '80px 0' }}>
+-        <div style={{ ...inner, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(320px,1fr))', gap: 56, alignItems: 'center' }}>
++      <section className="lv-section-compact" style={{ background: '#fff' }}>
++        <div className="lv-container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,320px),1fr))', gap: 56, alignItems: 'center' }}>
+           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+             <div style={eyebrow}>What it is</div>
+-            <h2 style={{ margin: 0, font: '700 40px/1.15 Poppins', color: '#0F2540', letterSpacing: '-0.01em' }}>
++            <h2 style={{ margin: 0, font: '700 clamp(26px,6.5vw,40px)/1.18 Poppins', color: '#0F2540', letterSpacing: '-0.01em' }}>
+               A verified network, built one step at a time.
+             </h2>
+             <p style={{ margin: 0, font: '400 17px/1.7 Inter', color: '#44546A' }}>
+@@ -171,18 +143,18 @@ export default function TalentNetworkPage() {
+       </section>
+ 
+       {/* ── WHO SHOULD REGISTER ─────────────────────────────────────────── */}
+-      <section style={{ background: '#1D5FB8', padding: '80px 0' }}>
+-        <div style={{ ...inner, display: 'flex', flexDirection: 'column', gap: 48 }}>
++      <section className="lv-section-compact" style={{ background: '#1D5FB8' }}>
++        <div className="lv-container" style={{ display: 'flex', flexDirection: 'column', gap: 48 }}>
+           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+             <div style={{ font: '600 13px Poppins', letterSpacing: '.14em', textTransform: 'uppercase', color: '#CFE3FF' }}>
+               Who should register
+             </div>
+-            <h2 style={{ margin: 0, font: '700 40px/1.15 Poppins', color: '#fff', letterSpacing: '-0.01em' }}>
++            <h2 style={{ margin: 0, font: '700 clamp(26px,6.5vw,40px)/1.18 Poppins', color: '#fff', letterSpacing: '-0.01em' }}>
+               Sales professionals and adjacent commercial talent.
+             </h2>
+           </div>
+ 
+-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 20 }}>
++          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,280px),1fr))', gap: 20 }}>
+             {whoCards.map(({ border, circle, textColor, title, body }, i) => (
+               <div key={title} style={{ background: '#fff', borderRadius: 16, padding: 28, borderTop: `4px solid ${border}`, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                 <div style={{
+@@ -205,16 +177,16 @@ export default function TalentNetworkPage() {
+       </section>
+ 
+       {/* ── HOW IT WORKS ────────────────────────────────────────────────── */}
+-      <section id="how" style={{ background: '#fff', padding: '80px 0' }}>
+-        <div style={{ ...inner, display: 'flex', flexDirection: 'column', gap: 48 }}>
++      <section id="how" className="lv-section-compact" style={{ background: '#fff' }}>
++        <div className="lv-container" style={{ display: 'flex', flexDirection: 'column', gap: 48 }}>
+           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+             <div style={eyebrow}>How it works</div>
+-            <h2 style={{ margin: 0, font: '700 40px/1.15 Poppins', color: '#0F2540', letterSpacing: '-0.01em' }}>
++            <h2 style={{ margin: 0, font: '700 clamp(26px,6.5vw,40px)/1.18 Poppins', color: '#0F2540', letterSpacing: '-0.01em' }}>
+               From application to verified.
+             </h2>
+           </div>
+ 
+-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 24 }}>
++          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,220px),1fr))', gap: 24 }}>
+             {steps.map(({ n, title, body }) => (
+               <div key={n} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                 <div style={{
+@@ -237,8 +209,8 @@ export default function TalentNetworkPage() {
+       </section>
+ 
+       {/* ── PHOTO GALLERY ───────────────────────────────────────────────── */}
+-      <section style={{ background: '#fff', padding: '0 0 80px' }}>
+-        <div style={{ ...inner, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 20 }}>
++      <section className="lv-section-gallery-bottom" style={{ background: '#fff' }}>
++        <div className="lv-container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,260px),1fr))', gap: 20 }}>
+           <Image
+             src="/photos/tn_celebrate.jpg"
+             alt="A professional celebrating good news at his desk"
+@@ -261,13 +233,13 @@ export default function TalentNetworkPage() {
+       </section>
+ 
+       {/* ── SIX SHORT STEPS ─────────────────────────────────────────────── */}
+-      <section style={{ background: '#0F2540', padding: '80px 0' }}>
+-        <div style={{ ...inner, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(320px,1fr))', gap: 56, alignItems: 'start' }}>
++      <section className="lv-section-compact" style={{ background: '#0F2540' }}>
++        <div className="lv-container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,320px),1fr))', gap: 56, alignItems: 'start' }}>
+           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+             <div style={{ font: '600 13px Poppins', letterSpacing: '.14em', textTransform: 'uppercase', color: '#8EC1FF' }}>
+               What we ask for
+             </div>
+-            <h2 style={{ margin: 0, font: '700 40px/1.15 Poppins', color: '#fff', letterSpacing: '-0.01em' }}>
++            <h2 style={{ margin: 0, font: '700 clamp(26px,6.5vw,40px)/1.18 Poppins', color: '#fff', letterSpacing: '-0.01em' }}>
+               Six short steps.
+             </h2>
+             <p style={{ margin: 0, font: '400 17px/1.7 Inter', color: '#CFE3FF' }}>
+@@ -297,11 +269,11 @@ export default function TalentNetworkPage() {
+       </section>
+ 
+       {/* ── FAQ ─────────────────────────────────────────────────────────── */}
+-      <section style={{ background: '#fff', padding: '80px 0' }}>
+-        <div style={{ ...inner, display: 'flex', flexDirection: 'column', gap: 48 }}>
++      <section className="lv-section-compact" style={{ background: '#fff' }}>
++        <div className="lv-container" style={{ display: 'flex', flexDirection: 'column', gap: 48 }}>
+           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+             <div style={eyebrow}>Questions</div>
+-            <h2 style={{ margin: 0, font: '700 40px/1.15 Poppins', color: '#0F2540', letterSpacing: '-0.01em' }}>
++            <h2 style={{ margin: 0, font: '700 clamp(26px,6.5vw,40px)/1.18 Poppins', color: '#0F2540', letterSpacing: '-0.01em' }}>
+               Frequently asked questions
+             </h2>
+           </div>
+@@ -325,9 +297,9 @@ export default function TalentNetworkPage() {
+       </section>
+ 
+       {/* ── BOTTOM CTA ──────────────────────────────────────────────────── */}
+-      <section id="apply" style={{ background: '#1D5FB8', padding: '80px 0' }}>
+-        <div style={{ ...inner, display: 'flex', flexDirection: 'column', gap: 24, alignItems: 'flex-start' }}>
+-          <h2 style={{ margin: 0, font: '700 40px/1.1 Poppins', color: '#fff', letterSpacing: '-0.01em' }}>
++      <section id="apply" className="lv-section-compact" style={{ background: '#1D5FB8' }}>
++        <div className="lv-container" style={{ display: 'flex', flexDirection: 'column', gap: 24, alignItems: 'flex-start' }}>
++          <h2 style={{ margin: 0, font: '700 clamp(26px,6.5vw,40px)/1.18 Poppins', color: '#fff', letterSpacing: '-0.01em' }}>
+             Ready to build your professional profile?
+           </h2>
+           <p style={{ margin: 0, font: '400 18px/1.6 Inter', color: '#E6F0FF' }}>
+@@ -348,7 +320,7 @@ export default function TalentNetworkPage() {
+ 
+       {/* ── FOOTER ──────────────────────────────────────────────────────── */}
+       <footer style={{ background: '#0F2540', padding: '32px 0' }}>
+-        <div style={{ ...inner, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
++        <div className="lv-container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
+           <div style={{ font: '400 14px/1.6 Inter', color: '#B7CBE6' }}>
+             LeadVerify (Pty) Ltd · Registration No: 2026/895558/07<br />
+             Your outsourced sales intelligence partner.
+diff --git a/app/talent-network/status/page.tsx b/app/talent-network/status/page.tsx
+index 2d96da2..82a5510 100644
+--- a/app/talent-network/status/page.tsx
++++ b/app/talent-network/status/page.tsx
+@@ -105,7 +105,7 @@ function StatusContent() {
+ 
+   if (error || !data) {
+     return (
+-      <div style={{ maxWidth: 560, margin: '60px auto', padding: 32, background: '#FFF5F5', border: '1px solid #FEB2B2', borderRadius: 12, textAlign: 'center' }}>
++      <div style={{ maxWidth: 560, margin: '40px 16px', padding: 24, background: '#FFF5F5', border: '1px solid #FEB2B2', borderRadius: 12, textAlign: 'center' }}>
+         <h2 style={{ color: '#C53030', margin: '0 0 12px', font: '700 24px Poppins' }}>Unable to Access Application</h2>
+         <p style={{ color: '#44546A', fontSize: 15 }}>{error || 'The status link is invalid or has expired.'}</p>
+         <Link href="/talent-network" style={{ display: 'inline-block', marginTop: 16, color: '#1D5FB8', fontWeight: 600, textDecoration: 'none' }}>
+@@ -118,7 +118,7 @@ function StatusContent() {
+   const { applicant, history } = data;
+ 
+   return (
+-    <div style={{ maxWidth: 760, margin: '0 auto', padding: '0 24px', boxSizing: 'border-box' }}>
++    <div className="lv-narrow-container">
+       <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+         {withdrawnNotice && (
+           <div style={{ background: '#FFF5F5', border: '1px solid #FEB2B2', borderRadius: 8, padding: 16, color: '#C53030', font: '500 14px Inter' }}>
+@@ -129,7 +129,7 @@ function StatusContent() {
+         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
+           <div>
+             <div style={{ font: '600 12px Poppins', letterSpacing: '.12em', color: '#1D5FB8', textTransform: 'uppercase' }}>Talent Application Tracker</div>
+-            <h1 style={{ margin: '4px 0 0', font: '700 32px Poppins', color: '#0F2540' }}>Hello, {applicant.firstName}</h1>
++            <h1 style={{ margin: '4px 0 0', font: '700 clamp(24px,6.5vw,32px)/1.2 Poppins', color: '#0F2540' }}>Hello, {applicant.firstName}</h1>
+             <div style={{ font: '500 15px Inter', color: '#44546A', marginTop: 4 }}>
+               Reference: <strong style={{ color: '#0F2540' }}>{applicant.reference || refParam}</strong>
+             </div>
+@@ -192,7 +192,7 @@ function StatusContent() {
+ export default function StatusPage() {
+   return (
+     <>
+-      <header style={{ background: '#fff', borderBottom: '1px solid #E1ECFA', padding: '0 48px', display: 'flex', alignItems: 'center', minHeight: 64 }}>
++      <header className="lv-apply-header">
+         <Link href="/talent-network" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
+           <LogoMark />
+           <span style={{ font: '700 22px/1 Poppins,sans-serif', letterSpacing: '-0.02em' }}>
+@@ -201,7 +201,7 @@ export default function StatusPage() {
+         </Link>
+       </header>
+ 
+-      <main style={{ padding: '60px 0 90px', background: '#F8FAFC', minHeight: 'calc(100vh - 64px)' }}>
++      <main className="lv-narrow-main" style={{ background: '#F8FAFC', minHeight: 'calc(100vh - 64px)' }}>
+         <Suspense fallback={<div style={{ textAlign: 'center', padding: 40, font: '500 15px Inter' }}>Loading application status...</div>}>
+           <StatusContent />
+         </Suspense>
