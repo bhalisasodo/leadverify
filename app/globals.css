@@ -4,12 +4,376 @@
 @tailwind utilities;
 
 @layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
   body {
     margin: 0;
+    padding: 0;
+    overflow-x: hidden;
     font-family: Inter, sans-serif;
     color: #44546A;
+    -webkit-text-size-adjust: 100%;
   }
+
   a:hover {
     opacity: 0.88;
+  }
+}
+
+/* ── Shared Layout & Containers ──────────────────────────────────────────── */
+.lv-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 32px;
+  width: 100%;
+}
+
+.lv-section {
+  padding: 88px 0;
+}
+
+.lv-section-compact {
+  padding: 80px 0;
+}
+
+.lv-section-hero {
+  padding: 80px 0 88px;
+}
+
+.lv-grid-hero {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 56px;
+  align-items: center;
+}
+
+.lv-grid-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 56px;
+  align-items: center;
+}
+
+.lv-grid-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 20px;
+}
+
+.lv-grid-process {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 16px;
+}
+
+.lv-grid-proof {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 24px;
+}
+
+.lv-grid-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 20px;
+}
+
+.lv-hero-photo-wrap {
+  position: relative;
+  padding-bottom: 40px;
+}
+
+.lv-hero-card-wrap {
+  position: absolute;
+  left: -56px;
+  bottom: 0;
+  width: min(84%, 340px);
+}
+
+.lv-btn-row {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* ── Site Header & Mobile Drawer ─────────────────────────────────────────── */
+.lv-header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 32px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 76px;
+  gap: 16px;
+}
+
+.lv-header-nav {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+  flex-wrap: wrap;
+  font: 500 15px Inter, sans-serif;
+}
+
+.lv-header-mobile-controls {
+  display: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.lv-mobile-drawer {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .lv-header-nav {
+    display: none;
+  }
+
+  .lv-header-mobile-controls {
+    display: flex;
+  }
+
+  .lv-mobile-drawer {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 20px 20px;
+    background: #fff;
+    border-top: 1px solid #E1ECFA;
+  }
+
+  .lv-hero-photo-wrap {
+    padding-bottom: 0;
+  }
+
+  .lv-hero-card-wrap {
+    position: static;
+    width: 100%;
+    margin-top: 20px;
+  }
+}
+
+@media (max-width: 767px) {
+  .lv-container,
+  .lv-header-inner {
+    padding: 0 20px;
+  }
+
+  .lv-section,
+  .lv-section-compact,
+  .lv-section-hero {
+    padding: 48px 0;
+  }
+
+  .lv-grid-hero,
+  .lv-grid-split {
+    gap: 32px;
+  }
+
+  .lv-btn-row > a,
+  .lv-btn-row > button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ── Talent Network Application Wizard ───────────────────────────────────── */
+.lv-apply-header {
+  background: #fff;
+  border-bottom: 1px solid #E1ECFA;
+  padding: 0 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  gap: 12px;
+}
+
+.lv-apply-layout {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 40px 32px;
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 48px;
+}
+
+.lv-apply-sidebar {
+  display: block;
+}
+
+.lv-mobile-stepper {
+  display: none;
+}
+
+.lv-field-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 20px;
+}
+
+.lv-form-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 16px;
+  border-top: 1px solid #D5E3F5;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.lv-form-footer-actions {
+  display: flex;
+  gap: 12px;
+}
+
+@media (max-width: 767px) {
+  .lv-apply-header {
+    padding: 0 16px;
+  }
+
+  .lv-apply-header-subtitle {
+    display: none;
+  }
+
+  .lv-apply-layout {
+    padding: 20px 16px 40px;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .lv-apply-sidebar {
+    display: none;
+  }
+
+  .lv-mobile-stepper {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: #fff;
+    padding: 12px 16px;
+    border-bottom: 1px solid #E1ECFA;
+  }
+
+  .lv-field-row {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .lv-form-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .lv-form-footer-actions {
+    width: 100%;
+    display: flex;
+    gap: 10px;
+  }
+
+  .lv-form-footer-actions > button {
+    flex: 1;
+    min-height: 48px !important;
+  }
+}
+
+/* ── Confirmation & Status Pages ─────────────────────────────────────────── */
+.lv-narrow-main {
+  padding: 60px 0 90px;
+}
+
+.lv-narrow-container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 24px;
+  width: 100%;
+}
+
+@media (max-width: 767px) {
+  .lv-narrow-main {
+    padding: 32px 0 56px;
+  }
+
+  .lv-narrow-container {
+    padding: 0 16px;
+  }
+}
+
+/* ── Admin Responsive Shell ──────────────────────────────────────────────── */
+.lv-admin-shell {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+}
+
+.lv-admin-sidebar {
+  background: #0F2540;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #B7CBE6;
+}
+
+.lv-admin-main {
+  background: #EEF5FF;
+  min-height: 100vh;
+  overflow-y: auto;
+}
+
+.lv-admin-content {
+  padding: 32px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.lv-admin-filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 12px;
+}
+
+.lv-admin-detail-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.lv-admin-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 900px) {
+  .lv-admin-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .lv-admin-sidebar {
+    padding: 16px;
+  }
+
+  .lv-admin-content {
+    padding: 20px 16px;
+  }
+
+  .lv-admin-filters,
+  .lv-admin-detail-grid,
+  .lv-admin-profile-grid {
+    grid-template-columns: 1fr;
   }
 }
