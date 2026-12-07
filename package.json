@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/unit/"
+    "test": "tsx --test tests/unit/*.test.js"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.6",

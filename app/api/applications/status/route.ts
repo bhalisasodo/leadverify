@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { applicationService } from '@/lib/services/applications';
 import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(req: NextRequest) {
   const ip = getClientIp(req);
   const rate = checkRateLimit(`status:${ip}`, 30, 60_000);

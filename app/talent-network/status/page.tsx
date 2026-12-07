@@ -105,7 +105,7 @@ function StatusContent() {
 
   if (error || !data) {
     return (
-      <div style={{ maxWidth: 560, margin: '40px 16px', padding: 24, background: '#FFF5F5', border: '1px solid #FEB2B2', borderRadius: 12, textAlign: 'center' }}>
+      <div style={{ maxWidth: 560, width: 'calc(100% - 32px)', boxSizing: 'border-box', margin: '40px auto', padding: 24, background: '#FFF5F5', border: '1px solid #FEB2B2', borderRadius: 12, textAlign: 'center' }}>
         <h2 style={{ color: '#C53030', margin: '0 0 12px', font: '700 24px Poppins' }}>Unable to Access Application</h2>
         <p style={{ color: '#44546A', fontSize: 15 }}>{error || 'The status link is invalid or has expired.'}</p>
         <Link href="/talent-network" style={{ display: 'inline-block', marginTop: 16, color: '#1D5FB8', fontWeight: 600, textDecoration: 'none' }}>

@@ -210,7 +210,23 @@ export const applicationService = {
         throw new Error(`Failed to persist application: ${error.message}`);
       }
 
-      const reference = (data as { id: string; reference: string }).reference;
+      const created = data as { id: string; reference: string };
+      const reference = created.reference;
+
+      // Belt and braces: make sure the status-link token is really stored against this applicant.
+      // (Guards against an older copy of the RPC in the database that ignores the token fields.)
+      const { data: tokenRows, error: tokenError } = await supabase
+        .from('applicants')
+        .update({ magic_token_hash: tokenHash, magic_token_expires_at: tokenExpires })
+        .eq('id', created.id)
+        .select('id');
+      if (tokenError || !tokenRows || tokenRows.length === 0) {
+        console.error(
+          `[Applications] Could not store status token for ${reference}:`,
+          tokenError?.message || 'update matched no rows (check SUPABASE_SERVICE_ROLE_KEY / RLS)'
+        );
+      }
+
       await emailService.sendApplicationReceived(input.personal.email, reference, statusToken);
       return { ok: true, reference, statusToken };
     }
@@ -619,20 +635,62 @@ export const applicationService = {
     const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
 
     if (supabase) {
-      const { data: appRow, error } = await supabase
-        .from('applicants')
-        .select('*')
-        .eq('magic_token_hash', tokenHash)
-        .gt('magic_token_expires_at', new Date().toISOString())
-        .maybeSingle();
+      let appRow: any = null;
+      let histRows: any[] = [];
 
-      if (error || !appRow) return null;
+      // Preferred path: a SECURITY DEFINER database function (same mechanism that saves applications),
+      // so the lookup works regardless of Row Level Security on the applicants table.
+      const { data: rpcData, error: rpcError } = await supabase.rpc('get_talent_application_by_token', {
+        p_token_hash: tokenHash,
+      });
 
-      const { data: histRows } = await supabase
-        .from('application_status_history')
-        .select('*')
-        .eq('applicant_id', appRow.id)
-        .order('changed_at', { ascending: false });
+      if (!rpcError) {
+        if (!rpcData || !(rpcData as any).applicant) {
+          console.warn('[Applications] Status lookup: no applicant matches this link (or it has expired)');
+          return null;
+        }
+        appRow = (rpcData as any).applicant;
+        histRows = (rpcData as any).history || [];
+      } else {
+        // Function not installed yet (or failed): fall back to reading the tables directly.
+        console.warn(`[Applications] get_talent_application_by_token unavailable (${rpcError.message}); using direct table read`);
+
+        const { data: directRow, error } = await supabase
+          .from('applicants')
+          .select('*')
+          .eq('magic_token_hash', tokenHash)
+          .gt('magic_token_expires_at', new Date().toISOString())
+          .maybeSingle();
+
+        if (error) {
+          console.error('[Applications] Status lookup failed:', error.code, error.message);
+          return null;
+        }
+        if (!directRow) {
+          // Diagnose WHY (never logs the token itself): unknown link vs expired link.
+          const { data: anyRow, error: anyError } = await supabase
+            .from('applicants')
+            .select('id')
+            .eq('magic_token_hash', tokenHash)
+            .maybeSingle();
+          console.warn(
+            anyError
+              ? `[Applications] Status lookup: diagnostic query failed (${anyError.message})`
+              : anyRow
+                ? '[Applications] Status lookup: link found but expired'
+                : '[Applications] Status lookup: no applicant matches this link'
+          );
+          return null;
+        }
+        appRow = directRow;
+
+        const { data: direct } = await supabase
+          .from('application_status_history')
+          .select('*')
+          .eq('applicant_id', appRow.id)
+          .order('changed_at', { ascending: false });
+        histRows = direct || [];
+      }
 
       return {
         applicant: mapApplicantRow(appRow),
@@ -663,7 +721,7 @@ export const applicationService = {
         documents: [],
         verifications: [],
         consents: [],
-        history: (histRows || []).map((h: any) => ({
+        history: histRows.map((h: any) => ({
           id: h.id,
           applicantId: h.applicant_id,
           fromStatus: h.from_status ?? undefined,
