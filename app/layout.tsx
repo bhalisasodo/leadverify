@@ -1,9 +1,13 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
+
 export const metadata: Metadata = {
   title: 'LeadVerify — B2B Sales Intelligence · South Africa',
   description: 'Real sales conversations, verified from the first call. We find the right prospects, reach the decision-makers who matter and book the meetings.',
+  other: {
+    'business-profile-verification': 'CXLy79o3RvAiF5eIZ9SGPFSavzX9ShkKPMsiEnyIJ_8',
+  },
 };
 
 export const viewport: Viewport = {
